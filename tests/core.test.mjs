@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {History,rgb565,delta,applyDelta,tween,transferMs} from '../src/core.mjs';
+test('undo redo and branch truncation',()=>{const h=new History({x:0});h.commit('move',s=>s.x=1);h.commit('move',s=>s.x=2);assert.equal(h.undo().x,1);assert.equal(h.redo().x,2);h.undo();h.commit('new',s=>s.x=8);assert.equal(h.redo().x,8);assert.equal(h.entries.length,3);});
+test('snapshots and isolation',()=>{const h=new History({p:[1]});h.snapshot('first');h.commit('edit',s=>s.p.push(2));const a=h.state;a.p.push(3);assert.deepEqual(h.state.p,[1,2]);assert.deepEqual(h.restore('first').p,[1]);assert.deepEqual(h.undo().p,[1,2]);});
+test('bounded history and failed edits',()=>{const h=new History({x:0},2);h.commit('a',s=>s.x++);h.commit('b',s=>s.x++);assert.equal(h.entries.length,2);assert.throws(()=>h.commit('bad',()=>{throw Error('bad')}));assert.equal(h.state.x,2);});
+test('color conversion',()=>{assert.equal(rgb565(255,0,0),0xf800);assert.equal(rgb565(0,255,0),0x07e0);assert.equal(rgb565(0,0,255),31);assert.equal(rgb565(255,255,255),65535);});
+test('delta reconstructs erased pixels',()=>{const a=Uint16Array.of(0,5,3),b=Uint16Array.of(2,0,3);assert.deepEqual(applyDelta(a,delta(a,b)),b);assert.throws(()=>delta(a,Uint16Array.of(0)));});
+test('interpolation excludes endpoints',()=>{assert.deepEqual(tween({x:0,y:0},{x:12,y:6},2,false),[{x:4,y:2},{x:8,y:4}]);});
+test('transfer estimate',()=>{assert.equal(transferMs(9216,8),18.432);assert.throws(()=>transferMs(1,0));});
