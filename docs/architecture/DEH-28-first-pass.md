@@ -17,7 +17,7 @@ Dor approved Q1–Q8 with refinements and the Q9–Q20 product directions ([deci
 | Workspace wireframes A/B/C + views; Mechanics/Performance spec | `docs/wireframes/`, `mechanics-performance-spec.md` | DEH-58 |
 | Research: safe C execution, fidelity tiers, MPLAB export, animation encoding, visual tools | `docs/research/2026-12-24-execution-fidelity-export.md` | DEH-59, DEH-54, DEH-60 |
 | WebForge referral (no WebForge change) | `docs/referrals/WEBFORGE-REFERRAL-2026-12-24.md` | none created |
-| Original mascot assets | separate draft PR (assets branch) | DEH-57 |
+| Original mascot assets | draft PR #6 | DEH-57 |
 
 Nothing has been compiled with XC16 or run on hardware; all target numbers are Computed or Estimated.
 
@@ -147,7 +147,7 @@ DEH-28 remains the coordination anchor. Later features stay backlog in this docu
 | DEH-54 | new | Spike: MPLAB X project export | DEH-48 | research note done |
 | DEH-55 | T7 | Compiled tier + Export Gate | DEH-53, DEH-54 | not started |
 | DEH-56 | T8 | Hardware verification (Dor) | DEH-55 | not started |
-| DEH-57 | new | Replace restricted assets | none | draft PR |
+| DEH-57 | new | Replace restricted assets | none | PR #6 |
 | DEH-58 | new | Wireframes + Mechanics/Performance spec | none | owner choice needed |
 | DEH-59 | new | Spike: safe staged user C | none | research note done |
 | DEH-60 | new | Optimised GIF/animation encoding fixtures | DEH-50 | not started |
