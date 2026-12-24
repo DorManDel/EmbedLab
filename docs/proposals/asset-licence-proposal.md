@@ -1,6 +1,6 @@
 # Asset & code licence proposal: NOT ADOPTED
 
-Status: **proposal only**, awaiting owner approval. No licence file in the repo changes until approved.
+Status: **approved in principle by the owner (2026-12-25)**: MIT for code, CC BY 4.0 for assets and docs, subject to ownership and third-party verification. LICENSE files are added in a separate PR after that check.
 
 | Asset class | Proposed licence | Notes |
 |---|---|---|

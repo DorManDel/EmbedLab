@@ -1,6 +1,6 @@
 # ADR-0011: Portable C SDK and Module Library
 
-Status: **Proposed** (Stage 1, 2026-12-25). Awaiting owner review. Builds on ADR-0002, 0004, 0006 and 0008.
+Status: **Proposed** (Stage 1, 2026-12-25). Direction approved by the owner (SDK, clean-room driver, optional LVGL). **Amendment (review gate 2026-12-25): manifests and the capability resolver are deferred until the first optional module or second board; see docs/architecture/ui-first-review.md §1 row 7.** Builds on ADR-0002, 0004, 0006 and 0008.
 
 ## Context
 
