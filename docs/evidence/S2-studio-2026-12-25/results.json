@@ -1,0 +1,234 @@
+{
+ "base": "http://127.0.0.1:8790",
+ "results": [
+  {
+   "check": "starts from a blank project",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "add rectangle from palette (selected, integer coords)",
+   "pass": true,
+   "detail": "36,40 24x16"
+  },
+  {
+   "check": "drag moves by whole pixels",
+   "pass": true,
+   "detail": "56,20"
+  },
+  {
+   "check": "resize with the SE handle",
+   "pass": true,
+   "detail": "34x22"
+  },
+  {
+   "check": "edit fill colour in the inspector (RGB565 shown)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "edit stroke width",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "text component: content edit updates derived size",
+   "pass": true,
+   "detail": "29x7"
+  },
+  {
+   "check": "image component from a PNG (minimal static asset path)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "all six component types created",
+   "pass": true,
+   "detail": "button,image,line,rect,slider,text"
+  },
+  {
+   "check": "layer order: bring to front",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "layer order: send to back",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "duplicate (Ctrl+D)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "keyboard nudge (ArrowRight = 1 px)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "delete (Del)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "undo restores the deleted component",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "redo deletes it again",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pixel-grid snapping (4 px)",
+   "pass": true,
+   "detail": "24,76"
+  },
+  {
+   "check": "canvas zoom in",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pages: add + rename",
+   "pass": true,
+   "detail": "Page 1,Settings"
+  },
+  {
+   "check": "pages: duplicate",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "pages: delete",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "save -> reopen round-trip is byte-identical",
+   "pass": true,
+   "detail": "3181 bytes"
+  },
+  {
+   "check": "no page errors during editing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "Run mode does not edit the design",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "S1 press: LED1 lit while held, focus moves red -> green",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "POT sets the focused slider (green = 1023)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "S2 toggles inverse display",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "simulated RGB LED follows the sliders",
+   "pass": true,
+   "detail": "rgb(153, 255, 204)"
+  },
+  {
+   "check": "performance panel compares full vs changed-region redraw",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "simulation is labelled, not claimed as hardware",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "back to Design restores the design view",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "touch: tap selects a component",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "touch: drag moves a component",
+   "pass": true,
+   "detail": "44,54"
+  },
+  {
+   "check": "touch: Add sheet opens and adds a component",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "touch: Inspect sheet shows the inspector",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "touch: S1 tap drives the simulation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "no page errors on mobile",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "viewport desktop-1440x900: no horizontal overflow, display + board inputs visible, toolbar on screen",
+   "pass": true,
+   "detail": "{\"overflowX\": 0, \"canvas\": [387, 75, 576], \"canvasVisible\": true, \"boardButtonsVisible\": true, \"headerOffscreen\": []}"
+  },
+  {
+   "check": "viewport tablet-768x1024: no horizontal overflow, display + board inputs visible, toolbar on screen",
+   "pass": true,
+   "detail": "{\"overflowX\": 0, \"canvas\": [254, 111, 480], \"canvasVisible\": true, \"boardButtonsVisible\": true, \"headerOffscreen\": []}"
+  },
+  {
+   "check": "viewport mobile-384x832: no horizontal overflow, display + board inputs visible, toolbar on screen",
+   "pass": true,
+   "detail": "{\"overflowX\": 0, \"canvas\": [48, 131, 288], \"canvasVisible\": true, \"boardButtonsVisible\": true, \"headerOffscreen\": []}"
+  },
+  {
+   "check": "viewport landscape-832x384: no horizontal overflow, display + board inputs visible, toolbar on screen",
+   "pass": true,
+   "detail": "{\"overflowX\": 0, \"canvas\": [252, 111, 192], \"canvasVisible\": true, \"boardButtonsVisible\": true, \"headerOffscreen\": []}"
+  }
+ ],
+ "demoFrames": [
+  {
+   "file": "demo-00.jpg",
+   "step": "Blank project"
+  },
+  {
+   "file": "demo-01.jpg",
+   "step": "Rectangle drawn, moved, resized, recoloured"
+  },
+  {
+   "file": "demo-02.jpg",
+   "step": "All six component types"
+  },
+  {
+   "file": "demo-03.jpg",
+   "step": "Two pages, layers ordered"
+  },
+  {
+   "file": "demo-04.jpg",
+   "step": "Run mode: S1/S2/POT and RGB LED simulated"
+  }
+ ],
+ "passed": 41,
+ "total": 41
+}

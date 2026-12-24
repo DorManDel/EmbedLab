@@ -1,0 +1,137 @@
+{
+  "assets": {
+    "asset-7": {
+      "data": "HyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8mHyYfJh8m",
+      "format": "rgb565-base64",
+      "height": 10,
+      "name": "logo.png",
+      "width": 12
+    }
+  },
+  "bindings": [],
+  "board": {
+    "display": {
+      "height": 96,
+      "pixelFormat": "RGB565",
+      "width": 96
+    },
+    "profile": "pic24fj256ga705-curiosity-oledc"
+  },
+  "format": "embedlab-project",
+  "meta": {
+    "name": "Acceptance UI",
+    "nextId": 12
+  },
+  "pages": [
+    {
+      "background": "#000000",
+      "components": [
+        {
+          "h": 22,
+          "id": "rect-2",
+          "name": "rect-2",
+          "props": {
+            "fill": "#ff8800",
+            "stroke": "#ffffff",
+            "strokeWidth": 2
+          },
+          "type": "rect",
+          "visible": true,
+          "w": 34,
+          "x": 56,
+          "y": 20
+        },
+        {
+          "h": 7,
+          "id": "text-3",
+          "name": "text-3",
+          "props": {
+            "background": null,
+            "color": "#ffffff",
+            "scale": 1,
+            "text": "HELLO"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 29,
+          "x": 4,
+          "y": 4
+        },
+        {
+          "h": 1,
+          "id": "line-4",
+          "name": "line-4",
+          "props": {
+            "color": "#ffffff",
+            "x2": 63,
+            "y2": 44
+          },
+          "type": "line",
+          "visible": true,
+          "w": 31,
+          "x": 33,
+          "y": 44
+        },
+        {
+          "h": 14,
+          "id": "button-5",
+          "name": "button-5",
+          "props": {
+            "fill": "#3b3f52",
+            "label": "OK",
+            "pressed": false,
+            "pressedFill": "#7c6cf0",
+            "stroke": "#9a9cb0",
+            "textColor": "#ffffff"
+          },
+          "type": "button",
+          "visible": true,
+          "w": 36,
+          "x": 30,
+          "y": 41
+        },
+        {
+          "h": 8,
+          "id": "slider-6",
+          "name": "slider-6",
+          "props": {
+            "fill": "#4ade80",
+            "focusColor": "#ffffff",
+            "max": 1023,
+            "min": 0,
+            "orientation": "horizontal",
+            "track": "#2b2b33",
+            "value": 512
+          },
+          "type": "slider",
+          "visible": true,
+          "w": 60,
+          "x": 24,
+          "y": 76
+        },
+        {
+          "h": 10,
+          "id": "image-8",
+          "name": "image-8",
+          "props": {
+            "asset": "asset-7"
+          },
+          "type": "image",
+          "visible": true,
+          "w": 12,
+          "x": 42,
+          "y": 43
+        }
+      ],
+      "id": "page-1",
+      "name": "Page 1"
+    },
+    {
+      "background": "#000000",
+      "components": [],
+      "id": "page-10",
+      "name": "Settings"
+    }
+  ],
+  "schemaVersion": 1
+}

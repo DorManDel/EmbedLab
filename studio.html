@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EmbedLab Studio — UI Designer (preview)</title>
+<link rel="icon" href="data:,">
+<!--
+  EmbedLab Studio (S-2, DEH-52). Runs beside the legacy index.html.
+  Needs local HTTP because it uses ES modules:  python3 -m http.server 8000  ->  http://localhost:8000/studio.html
+  Everything shown in Run mode is SIMULATED; nothing here is hardware-verified.
+-->
+<style>
+/* #region Tokens (dark direction from the approved prototype) */
+:root{--bg:#14151c;--panel:#1d1f29;--panel2:#252836;--line:#343746;--text:#e8e8ee;--muted:#9a9cb0;
+--accent:#7c6cf0;--accent2:#b5a1ff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--board:#8b263c;--r:10px;
+--tabbar:56px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 9px;cursor:pointer;min-height:30px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.on,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+input[type=text],input[type=number],select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 6px;min-width:0;width:100%}
+input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+.muted{color:var(--muted)}.tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.sim{border-color:var(--warn);color:var(--warn)}.tag.est{border-color:#60a5fa;color:#93c5fd}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* #endregion */
+
+/* #region App grid: desktop = 3 columns (A + B), timeline-style panels collapsible (C) */
+.app{display:grid;height:100vh;height:100dvh;grid-template-columns:240px minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr) auto;
+grid-template-areas:"top top top" "left stage right" "status status status"}
+header.top{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 10px;border-bottom:1px solid var(--line)}
+header .brand{font-weight:650;margin-right:4px;white-space:nowrap}
+header .grp{display:flex;gap:4px;align-items:center}
+header .sp{flex:1}
+#projectName{width:150px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:60px}
+aside{overflow:auto;padding:8px;min-height:0}
+aside.left{grid-area:left;border-right:1px solid var(--line)}
+aside.right{grid-area:right;border-left:1px solid var(--line)}
+main.stage{grid-area:stage;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:10px;overflow:auto;min-width:0;min-height:0}
+footer.status{grid-area:status;display:flex;gap:14px;align-items:center;padding:4px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);min-height:26px;overflow:hidden;white-space:nowrap}
+footer.status #msg.err{color:var(--bad)}footer.status #msg.ok{color:var(--ok)}
+/* #endregion */
+
+/* #region Panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.panel>h2{display:flex;align-items:center;gap:6px;margin:0;padding:6px 8px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.panel>h2 button.collapse{margin-left:auto;min-height:24px;padding:0 7px;background:none;border-color:transparent}
+.panel>.body{padding:0 8px 8px}
+.panel.collapsed>.body{display:none}
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.palette button{text-align:left;min-height:34px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;cursor:pointer;min-height:30px}
+.list li:hover{background:var(--panel2)}
+.list li.sel{background:var(--panel2);outline:1px solid var(--accent)}
+.list li .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list li small{color:var(--muted)}
+.list li button{min-height:24px;padding:0 6px}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.field{display:grid;grid-template-columns:78px 1fr;gap:6px;align-items:center;margin:5px 0}
+.field .pair{display:flex;gap:5px;align-items:center}
+.field .pair input[type=text]{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.grid2 label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.grid2 label input{flex:1}
+table.ops{width:100%;border-collapse:collapse;font:11px ui-monospace,Menlo,monospace}
+table.ops td,table.ops th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.ops tr:hover td{background:var(--panel2);cursor:pointer}
+.opsWrap{max-height:260px;overflow:auto}
+pre.code{font:11px/1.45 ui-monospace,Menlo,monospace;color:#cfd2ff;white-space:pre;overflow:auto;max-height:280px;margin:0;background:var(--panel2);border-radius:6px;padding:6px}
+.metrics{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12px}
+.metrics b{font-variant-numeric:tabular-nums;text-align:right}
+.note{font-size:11px;color:var(--muted);margin:6px 0 0}
+.tabs{display:flex;gap:4px;margin-bottom:6px}
+.tabs button{min-height:26px;padding:2px 8px}
+/* #endregion */
+
+/* #region Board + display */
+.board{background:var(--board);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 8px 30px #0006;max-width:100%}
+.screenWrap{background:#000;padding:6px;border-radius:6px;border:2px solid #444;position:relative;max-width:100%;overflow:auto;flex:none}
+canvas#screen{display:block;image-rendering:pixelated;touch-action:none;cursor:default}
+.mode-run canvas#screen{cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;color:#f3d6dc;font-size:11px}
+.hw{display:flex;align-items:center;gap:6px}
+.hwbtn{width:44px;height:44px;border-radius:50%;background:#2a2a2a;border:3px solid #b77943;color:#fff;font-weight:600;padding:0;touch-action:none}
+.hwbtn.down{background:#b77943}
+.led{width:13px;height:13px;border-radius:3px;background:#4a1515;border:1px solid #0004}.led.on{background:#ef4444;box-shadow:0 0 10px #ef4444}
+.rgb{width:22px;height:22px;border-radius:50%;background:#222;border:2px solid #f5f0dc55}
+#pot{width:130px}
+.simbadge{font-size:11px}
+.design-hint{font-size:11px;color:#f3d6dc}
+.mode-design .controls .hwbtn,.mode-design #pot{opacity:.55}
+/* #endregion */
+
+/* #region Mobile tab bar + bottom sheet (shown < 700 px; right sheet also < 1200 px) */
+nav.tabbar{display:none}
+@media (max-width:1199px){
+  .app{grid-template-columns:220px minmax(0,1fr);grid-template-areas:"top top" "left stage" "status status"}
+  aside.right{position:fixed;right:0;top:auto;bottom:0;width:min(380px,100%);max-height:55vh;background:var(--bg);border:1px solid var(--line);border-radius:12px 12px 0 0;z-index:20;box-shadow:0 -8px 30px #0008;display:none}
+  body[data-sheet="inspect"] aside.right,body[data-sheet="code"] aside.right,body[data-sheet="perf"] aside.right{display:block}
+  body[data-sheet="inspect"] aside.right .panel:not([data-panel="inspect"]),
+  body[data-sheet="code"] aside.right .panel:not([data-panel="code"]),
+  body[data-sheet="perf"] aside.right .panel:not([data-panel="perf"]){display:none}
+  .sheetbtns{display:flex!important}
+}
+.sheetbtns{display:none;gap:4px}
+@media (max-width:699px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "stage" "status";padding-bottom:var(--tabbar)}
+  header.top{gap:4px 6px;padding:5px 8px}
+  header .hide-sm{display:none}
+  #projectName{width:110px}
+  .sheetbtns{display:none!important}
+  aside.left{position:fixed;left:0;right:0;bottom:var(--tabbar);max-height:46vh;background:var(--bg);border:1px solid var(--line);border-radius:12px 12px 0 0;z-index:20;box-shadow:0 -8px 30px #0008;display:none}
+  aside.right{left:0;right:0;width:auto;bottom:var(--tabbar);max-height:46vh}
+  body[data-sheet="add"] aside.left,body[data-sheet="layers"] aside.left,body[data-sheet="pages"] aside.left{display:block}
+  body[data-sheet="add"] aside.left .panel:not([data-panel="add"]),
+  body[data-sheet="layers"] aside.left .panel:not([data-panel="layers"]),
+  body[data-sheet="pages"] aside.left .panel:not([data-panel="pages"]){display:none}
+  nav.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;height:var(--tabbar);background:var(--panel);border-top:1px solid var(--line);z-index:30}
+  nav.tabbar button{flex:1;border:0;border-radius:0;background:none;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  nav.tabbar button.on{color:var(--accent2);background:var(--panel2)}
+  main.stage{padding:6px}
+  .board{padding:8px 10px;gap:8px}
+  footer.status{display:none}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .board{flex-direction:row;align-items:flex-start}
+  .controls{flex-direction:column;align-items:flex-start}
+}
+/* #endregion */
+</style>
+</head>
+<body class="mode-design">
+<div class="app" id="app">
+
+  <!-- #region Toolbar -->
+  <header class="top">
+    <span class="brand">◈ EmbedLab Studio</span>
+    <label class="sr" for="projectName">Project name</label>
+    <input id="projectName" type="text" spellcheck="false">
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="modeDesign" aria-pressed="true">Design</button><button id="modeRun" aria-pressed="false">Run</button>
+    </div>
+    <div class="grp">
+      <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+      <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
+    </div>
+    <div class="grp">
+      <button id="zoomOut" aria-label="Zoom out">−</button>
+      <span id="zoomLabel" class="muted" style="min-width:38px;text-align:center">3×</span>
+      <button id="zoomIn" aria-label="Zoom in">＋</button>
+      <button id="zoomFit" class="hide-sm" title="Fit display (0)">Fit</button>
+    </div>
+    <div class="grp hide-sm">
+      <button id="gridToggle" aria-pressed="false" title="Pixel grid">Grid</button>
+      <label class="muted" for="snap">Snap</label>
+      <select id="snap" style="width:auto"><option value="1">1 px</option><option value="2">2 px</option><option value="4">4 px</option><option value="8">8 px</option></select>
+    </div>
+    <span class="sp"></span>
+    <div class="sheetbtns" role="group" aria-label="Panels">
+      <button data-sheet-btn="inspect">Inspect</button><button data-sheet-btn="code">Draw list</button><button data-sheet-btn="perf">Perf</button>
+    </div>
+    <div class="grp">
+      <select id="examples" aria-label="Open example" style="width:auto">
+        <option value="">Examples…</option>
+        <option value="examples/blank.embedlab.json">Blank project</option>
+        <option value="examples/rgb-mixer-demo.embedlab.json">RGB mixer demo</option>
+      </select>
+      <button id="newBtn" class="hide-sm" title="New blank project">New</button>
+      <button id="openBtn" title="Open .embedlab.json">Open</button>
+      <button id="saveBtn" title="Save (Ctrl+S)">Save</button>
+      <input id="openFile" type="file" accept=".json,.embedlab.json,application/json" hidden>
+    </div>
+  </header>
+  <!-- #endregion -->
+
+  <!-- #region Left: palette, pages, layers -->
+  <aside class="left" aria-label="Components, pages and layers">
+    <section class="panel" data-panel="add">
+      <h2>Components <button class="collapse" aria-expanded="true" aria-label="Collapse components">▾</button></h2>
+      <div class="body">
+        <div class="palette" id="palette"></div>
+        <p class="note">Click to add at the centre. Image: choose a PNG/JPG (≤ 96×96, converted to RGB565).</p>
+        <input id="imageFile" type="file" accept="image/png,image/jpeg,image/gif" hidden>
+      </div>
+    </section>
+    <section class="panel" data-panel="pages">
+      <h2>Pages <button class="collapse" aria-expanded="true" aria-label="Collapse pages">▾</button></h2>
+      <div class="body">
+        <ul class="list" id="pages"></ul>
+        <div class="row">
+          <button id="pageAdd">＋ Page</button><button id="pageDup">Duplicate</button>
+          <button id="pageRename">Rename</button><button id="pageDel">Delete</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel" data-panel="layers">
+      <h2>Layers <span class="muted" style="text-transform:none;letter-spacing:0">(top first)</span><button class="collapse" aria-expanded="true" aria-label="Collapse layers">▾</button></h2>
+      <div class="body">
+        <div class="row" style="margin:0 0 6px">
+          <button id="lyTop" title="Bring to front" aria-label="Bring to front">⤒</button>
+          <button id="lyUp" title="Bring forward" aria-label="Bring forward">▲</button>
+          <button id="lyDown" title="Send backward" aria-label="Send backward">▼</button>
+          <button id="lyBottom" title="Send to back" aria-label="Send to back">⤓</button>
+          <button id="dupBtn" title="Duplicate (Ctrl+D)">Duplicate</button>
+          <button id="delBtn" title="Delete (Del)">Delete</button>
+        </div>
+        <ul class="list" id="layers"></ul>
+      </div>
+    </section>
+  </aside>
+  <!-- #endregion -->
+
+  <!-- #region Stage: persistent board preview -->
+  <main class="stage" aria-label="Board preview">
+    <div class="board">
+      <div class="screenWrap"><canvas id="screen" tabindex="0" aria-label="96 by 96 OLED display. In Design mode: click to select, drag to move, arrow keys to nudge, brackets to cycle selection."></canvas></div>
+      <div class="controls" aria-label="Board inputs and outputs">
+        <span class="hw"><button class="hwbtn" id="hwS1" aria-label="S1 button (RA11)">S1</button><span class="led" id="led1" aria-label="LED1"></span>LED1</span>
+        <span class="hw"><button class="hwbtn" id="hwS2" aria-label="S2 button (RA12)">S2</button><span class="led" id="led2" aria-label="LED2"></span>LED2</span>
+        <span class="hw"><label for="pot">POT</label><input id="pot" type="range" min="0" max="1023" value="512"><span id="potVal" style="min-width:30px">512</span></span>
+        <span class="hw"><span class="rgb" id="rgbLed" aria-label="RGB LED (simulated)"></span>RGB</span>
+      </div>
+      <div id="modeHint" class="design-hint">Design mode · switch to <b>Run</b> to use S1 / S2 / POT</div>
+    </div>
+  </main>
+  <!-- #endregion -->
+
+  <!-- #region Right: inspector, draw list / code, performance -->
+  <aside class="right" aria-label="Inspector and analysis">
+    <section class="panel" data-panel="inspect">
+      <h2>Inspector <button class="collapse" aria-expanded="true" aria-label="Collapse inspector">▾</button></h2>
+      <div class="body" id="inspector"></div>
+    </section>
+    <section class="panel" data-panel="code">
+      <h2>Draw list <span class="tag" title="The same list feeds the simulator and the future C generator (S-4)">shared</span><button class="collapse" aria-expanded="true" aria-label="Collapse draw list">▾</button></h2>
+      <div class="body">
+        <div class="tabs" role="tablist"><button id="tabOps" class="on" role="tab">Ops</button><button id="tabC" role="tab">C preview</button></div>
+        <div id="opsView" class="opsWrap"></div>
+        <div id="cView" hidden>
+          <pre class="code" id="cCode"></pre>
+          <p class="note">Illustrative calls derived from the draw list. Not exported or compiled: the C generator is S-4.</p>
+        </div>
+      </div>
+    </section>
+    <section class="panel" data-panel="perf">
+      <h2>Performance <span class="tag est">estimated</span><button class="collapse" aria-expanded="true" aria-label="Collapse performance">▾</button></h2>
+      <div class="body" id="perf"></div>
+    </section>
+  </aside>
+  <!-- #endregion -->
+
+  <footer class="status" aria-live="polite"><span id="msg">Ready</span><span id="cursor"></span><span id="selInfo"></span></footer>
+</div>
+
+<nav class="tabbar" aria-label="Panels">
+  <button data-sheet-btn="add">＋<span>Add</span></button>
+  <button data-sheet-btn="layers">≡<span>Layers</span></button>
+  <button data-sheet-btn="pages">▤<span>Pages</span></button>
+  <button data-sheet-btn="inspect">✎<span>Inspect</span></button>
+  <button data-sheet-btn="code">⋮<span>Draw list</span></button>
+  <button data-sheet-btn="perf">⏱<span>Perf</span></button>
+</nav>
+
+<script type="module" src="src/studio/ui/app.mjs"></script>
+</body>
+</html>
