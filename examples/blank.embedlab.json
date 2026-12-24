@@ -1,0 +1,26 @@
+{
+  "assets": {},
+  "bindings": [],
+  "board": {
+    "display": {
+      "height": 96,
+      "pixelFormat": "RGB565",
+      "width": 96
+    },
+    "profile": "pic24fj256ga705-curiosity-oledc"
+  },
+  "format": "embedlab-project",
+  "meta": {
+    "name": "Blank project",
+    "nextId": 2
+  },
+  "pages": [
+    {
+      "background": "#000000",
+      "components": [],
+      "id": "page-1",
+      "name": "Page 1"
+    }
+  ],
+  "schemaVersion": 1
+}
