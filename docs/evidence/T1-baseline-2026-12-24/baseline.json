@@ -24,7 +24,7 @@
    "s1": "ok",
    "s2": "ok",
    "invert": "ok",
-   "addframe": "fail: Page.click: Timeout 2000ms exceeded.",
+   "addframe": "ok",
    "gen": "ok",
    "run": "ok",
    "aNew": "ok",
@@ -65,7 +65,7 @@
    "s1": "ok",
    "s2": "ok",
    "invert": "ok",
-   "addframe": "fail: Page.click: Timeout 2000ms exceeded.",
+   "addframe": "ok",
    "gen": "ok",
    "run": "ok",
    "aNew": "ok",
@@ -106,7 +106,7 @@
    "s1": "ok",
    "s2": "ok",
    "invert": "ok",
-   "addframe": "fail: Page.click: Timeout 2000ms exceeded.",
+   "addframe": "ok",
    "gen": "ok",
    "run": "ok",
    "aNew": "ok",
@@ -123,5 +123,6 @@
   "aCode_len": 1618,
   "gif_import": "/* EmbedLab prototype: verify OLED driver signature. */\n#include <stdint.h>\n/* C",
   "frames_label": "frames."
- }
+ },
+ "_rerun_2026-12-25": "Clicks re-run after DEH-46 harness fix (explicit tab map). App unchanged; screenshots unchanged."
 }

@@ -20,6 +20,7 @@ def serve(port):
 serve(8765)
 
 CLICKS = ['s1', 's2', 'invert', 'addframe', 'gen', 'run', 'aNew', 'aLayerAdd', 'aTween', 'aPull', 'aPush', 'aExport', 'aPlay', 'aPause']
+ANIM_CLICKS = {'aNew', 'aLayerAdd', 'aTween', 'aPull', 'aPush', 'aExport', 'aPlay', 'aPause'}
 report = {}
 with sync_playwright() as p:
     b = p.chromium.launch(channel='chrome', args=['--no-sandbox'])
@@ -41,7 +42,8 @@ with sync_playwright() as p:
         pg.goto(f'http://127.0.0.1:8765/{ref}/index.html'); pg.wait_for_timeout(500)
         for c in CLICKS:
             try:
-                tab = 'Animation' if c.startswith('a') else 'Pixel Art'
+                # Explicit tab map: a startswith('a') prefix test wrongly routed 'addframe' to Animation (DEH-46).
+                tab = 'Animation' if c in ANIM_CLICKS else 'Pixel Art'
                 pg.get_by_role('button', name=tab, exact=True).first.click(timeout=2000); pg.wait_for_timeout(100)
                 pg.click(f'#{c}', timeout=2000); pg.wait_for_timeout(150); r['clicks'][c] = 'ok'
             except Exception as e:

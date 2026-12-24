@@ -8,7 +8,7 @@ Tool: Playwright 1.63 (Python) with Google Chrome, local static server. Script: 
 | `fix/animation-first` (PR #1) | `0b559b6` | 0 | none | opens Animation Studio first, as intended |
 | `dev/v0.4` | `7413e30` | 0 | none | same page as PR #1 |
 
-Paths exercised on desktop (each ref): S1, S2, Invert, Generate C, Code to canvas (Display Studio); New Clawd, + Layer, Generate in-betweens, Import display frames, Send to Display Studio, Generate C, Play, Pause (Animation Studio). All clicks succeeded except **"+ Duplicate frame"**, which timed out in all three refs although it is visible (it is likely covered by another element; needs a manual check). Display C output is 786 characters and Animation C output 1,618 characters in all three refs.
+Paths exercised on desktop (each ref): S1, S2, Invert, Generate C, Code to canvas (Display Studio); New Clawd, + Layer, Generate in-betweens, Import display frames, Send to Display Studio, Generate C, Play, Pause (Animation Studio). All 14 clicks succeed in all three refs, including **"+ Duplicate frame"** (frames 1 → 2). *Correction (2026-12-25, DEH-46):* the original run reported a timeout on that button. The cause was the harness, not the app: a `startsWith('a')` test routed `addframe` to the Animation tab, which hides the Display Studio layout. `baseline.py` now uses an explicit tab map; re-run results are in `baseline.json`. Display C output is 786 characters and Animation C output 1,618 characters in all three refs.
 
 GIF importer (`dev/v0.4`): a synthetic 2-frame 48x48 GIF went from 1 frame to 2 frames after "Import & generate".
 

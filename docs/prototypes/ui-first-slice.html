@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmbedLab Studio — UI-first slice (design prototype)</title>
+<!--
+  DESIGN PROTOTYPE ONLY (DEH-52 review gate, 2026-12-25).
+  Not production code: no persistence, no C generation, no real project model.
+  Purpose: agree on layout, panels and the mobile behaviour before implementation.
+  Reference scene: an original RGB-mixer screen inspired by the RGB Editor X project
+  (no coursework code or assets are used).
+-->
+<style>
+/* #region Tokens */
+:root{--bg:#14151c;--panel:#1d1f29;--panel2:#252836;--line:#343746;--text:#e8e8ee;--muted:#9a9cb0;
+--accent:#7c6cf0;--accent2:#b5a1ff;--ok:#4ade80;--warn:#fbbf24;--board:#8b263c;--radius:10px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+button.on{background:var(--accent);border-color:var(--accent)}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+/* #endregion */
+
+/* #region Shell grid: A (tabs) by default, B (workbench) at >= 1280px, C = timeline strip */
+.app{display:grid;height:100vh;grid-template-rows:auto auto 1fr auto;
+grid-template-columns:220px 1fr 280px;grid-template-areas:"top top top" "tabs tabs tabs" "left stage right" "time time time"}
+header{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 14px;border-bottom:1px solid var(--line)}
+header .title{font-weight:650}header .sp{flex:1}
+nav.tabs{grid-area:tabs;display:flex;gap:6px;padding:8px 14px;overflow-x:auto}
+aside.left{grid-area:left;border-right:1px solid var(--line);padding:12px;overflow:auto}
+main.stage{grid-area:stage;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;min-width:0}
+aside.right{grid-area:right;border-left:1px solid var(--line);padding:12px;overflow:auto}
+section.time{grid-area:time;border-top:1px solid var(--line);padding:8px 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin-bottom:10px}
+/* #endregion */
+
+/* #region Board preview (persistent) */
+.board{background:var(--board);border-radius:14px;padding:14px 16px;display:grid;
+grid-template-columns:auto auto;gap:12px 18px;align-items:center;box-shadow:0 8px 30px #0006}
+.oled{grid-column:1/3;justify-self:center;background:#000;padding:6px;border-radius:6px;border:2px solid #444}
+canvas#oled{display:block;width:288px;height:288px;image-rendering:pixelated;touch-action:none}
+.ctrl{display:flex;align-items:center;gap:10px}
+.btnhw{width:42px;height:42px;border-radius:50%;background:#2a2a2a;border:3px solid #b77943;color:#fff}
+.btnhw:active,.btnhw.down{background:#b77943}
+.led{width:12px;height:12px;border-radius:3px;background:#4a1515}.led.on{background:#ef4444;box-shadow:0 0 10px #ef4444}
+.pot input{width:120px}
+.legend{font-size:11px;color:#f3d6dc}
+/* #endregion */
+
+/* #region Palette, hierarchy, inspector */
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.palette button{text-align:left}
+.tree{list-style:none;margin:0;padding:0}.tree li{padding:5px 8px;border-radius:6px;cursor:pointer}
+.tree li.sel{background:var(--panel2);outline:1px solid var(--accent)}
+.tree li small{color:var(--muted)}
+.field{display:grid;grid-template-columns:70px 1fr;gap:6px;align-items:center;margin:5px 0}
+.field input,.field select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.pages{display:flex;gap:6px;flex-wrap:wrap}
+/* #endregion */
+
+/* #region Timeline strip (layout C, collapsible) */
+.time summary{cursor:pointer;color:var(--muted)}
+.ops{display:flex;gap:4px;overflow-x:auto;padding-top:8px}
+.op{flex:0 0 auto;font:11px ui-monospace,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.metrics{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px}
+/* #endregion */
+
+/* #region Workbench (B): wider screens show code beside the stage */
+.codepeek{display:none}
+@media(min-width:1280px){.app{grid-template-columns:220px 1fr 300px 320px;grid-template-areas:"top top top top" "tabs tabs tabs tabs" "left stage right code" "time time time time"}
+.codepeek{display:block;grid-area:code;border-left:1px solid var(--line);padding:12px;overflow:auto}
+.codepeek pre{font:11px/1.45 ui-monospace,monospace;color:#cfd2ff;white-space:pre-wrap;margin:0}}
+/* #endregion */
+
+/* #region Tablet: inspector becomes a drawer under the stage */
+@media(max-width:1024px){.app{grid-template-columns:200px 1fr;grid-template-areas:"top top" "tabs tabs" "left stage" "right right" "time time";height:auto;min-height:100vh}
+aside.right{border-left:0;border-top:1px solid var(--line)}}
+/* #endregion */
+
+/* #region Phone: board pinned on top (never only a floating mini-board), bottom sheet for panels */
+@media(max-width:700px){.app{display:flex;flex-direction:column}header{order:0}nav.tabs{order:1}main.stage{order:2}aside.left{order:3}aside.right{order:4}section.time{order:5}
+nav.tabs{position:sticky;top:0;z-index:3;background:var(--bg)}
+main.stage{position:sticky;top:44px;z-index:2;background:var(--bg);padding:8px;border-bottom:1px solid var(--line)}
+canvas#oled{width:192px;height:192px}
+header .tag.board-tag{display:none}header button{padding:6px 8px}
+.board{padding:10px;gap:8px 12px}.btnhw{width:44px;height:44px}
+aside.left,aside.right{border:0;padding:10px 12px}
+.codepeek{display:none}
+.compact main.stage canvas#oled{width:120px;height:120px}}
+@media(max-height:500px) and (orientation:landscape){.app{display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"stage top" "stage tabs" "stage left" "stage right" "stage time";height:auto}
+main.stage{position:sticky;top:0;align-self:start;height:100vh;justify-content:flex-start;padding:6px;border-right:1px solid var(--line)}
+canvas#oled{width:144px;height:144px}.board{padding:8px;gap:6px 10px}.btnhw{width:40px;height:40px}.legend{font-size:10px}
+main.stage>span{display:none}header .tag.board-tag{display:none}}
+/* #endregion */
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <span class="title">◈ EmbedLab Studio</span><span class="tag">prototype</span>
+    <span class="tag board-tag">PIC24FJ256GA705 · OLED C (mikroBUS A)</span>
+    <span class="sp"></span>
+    <button aria-label="Save project">Save</button><button>Load</button><button>Export C</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Studio views">
+    <button role="tab" class="on" aria-selected="true">Display</button>
+    <button role="tab">Animation</button><button role="tab">Logic</button>
+    <button role="tab">Code</button><button role="tab">Hardware</button><button role="tab">Debug</button>
+  </nav>
+
+  <aside class="left" aria-label="Components and scene">
+    <div class="panel"><h2>Components</h2>
+      <div class="palette">
+        <button>▭ Rectangle</button><button>╱ Line</button><button>T Text</button>
+        <button>▣ Image</button><button>◉ Button</button><button>═ Slider</button>
+      </div>
+      <p style="color:var(--muted);font-size:11px;margin:8px 0 0">Image = GIF/PNG import through the existing encoder</p>
+    </div>
+    <div class="panel"><h2>Pages</h2>
+      <div class="pages"><button class="on">01 Mixer</button><button>02 About</button><button aria-label="Add page">＋</button></div>
+    </div>
+    <div class="panel"><h2>Scene</h2>
+      <ul class="tree" id="tree"></ul>
+    </div>
+  </aside>
+
+  <main class="stage" aria-label="Board preview">
+    <div class="board">
+      <div class="oled"><canvas id="oled" width="96" height="96" aria-label="Simulated 96 by 96 OLED"></canvas></div>
+      <div class="ctrl"><button class="btnhw" id="s1" aria-label="S1 button (RA11)">S1</button><span class="led" id="led1"></span><span class="legend">RA11 · LED1 RA8</span></div>
+      <div class="ctrl"><button class="btnhw" id="s2" aria-label="S2 button (RA12)">S2</button><span class="led" id="led2"></span><span class="legend">RA12 · LED2 RA9</span></div>
+      <div class="ctrl pot" style="grid-column:1/3;justify-self:center"><label class="legend" for="pot">POT AN8</label><input id="pot" type="range" min="0" max="1023" value="600"><span class="legend" id="potv">600</span></div>
+    </div>
+    <span style="color:var(--muted);font-size:11px">Preview = Studio rasteriser · not hardware-verified</span>
+  </main>
+
+  <aside class="right" aria-label="Inspector">
+    <div class="panel"><h2>Inspector</h2>
+      <div class="field"><label>Name</label><input id="iname" value="sliderR"></div>
+      <div class="field"><label>Type</label><input value="Slider" disabled></div>
+      <div class="field"><label>X / Y</label><input id="ixy" value="10, 30"></div>
+      <div class="field"><label>W / H</label><input id="iwh" value="76, 8"></div>
+      <div class="field"><label>Color</label><input id="icol" value="#ff3b30"></div>
+      <div class="field"><label>RGB565</label><input id="i565" disabled></div>
+    </div>
+    <div class="panel"><h2>Binding</h2>
+      <div class="field"><label>Value</label><select><option>POT (when selected)</option><option>none</option></select></div>
+      <div class="field"><label>S1</label><select><option>select next slider</option></select></div>
+      <div class="field"><label>S2</label><select><option>toggle inverse display</option></select></div>
+      <span class="tag">behaviour export: separate step</span>
+    </div>
+  </aside>
+
+  <aside class="codepeek" aria-label="Generated C preview">
+    <h2>ui_generated.c (preview)</h2>
+<pre id="code"></pre>
+  </aside>
+
+  <section class="time" aria-label="Timeline and performance">
+    <details open><summary>Draw list &amp; estimates (calculated, not measured)</summary>
+      <div class="ops" id="ops"></div>
+      <div class="metrics" id="metrics"></div>
+    </details>
+  </section>
+</div>
+
+<script>
+// #region Scene (illustrative data only)
+const scene = [
+  { id: 'title',   type: 'text', x: 6,  y: 6,  text: 'RGB MIXER', color: '#ffffff' },
+  { id: 'sliderR', type: 'slider', x: 10, y: 30, w: 76, h: 8, color: '#ff3b30', value: 0.6 },
+  { id: 'sliderG', type: 'slider', x: 10, y: 46, w: 76, h: 8, color: '#34c759', value: 0.35 },
+  { id: 'sliderB', type: 'slider', x: 10, y: 62, w: 76, h: 8, color: '#0a84ff', value: 0.8 },
+  { id: 'swatch',  type: 'rect', x: 34, y: 78, w: 28, h: 12, color: '#9a59cc' },
+];
+let selected = 1, inverse = false;
+// #endregion
+
+// #region RGB565 helpers (the real slice puts these in one shared module)
+const to565 = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3); };
+const from565 = v => `rgb(${((v >> 11) & 31) * 255 / 31 | 0},${((v >> 5) & 63) * 255 / 63 | 0},${(v & 31) * 255 / 31 | 0})`;
+// #endregion
+
+// #region Draw list -> canvas (the slice's simulator and C generator consume the same list)
+function drawList() {
+  const ops = [{ op: 'fillRect', x: 0, y: 0, w: 96, h: 96, c: to565('#000000') }];
+  for (const [i, n] of scene.entries()) {
+    if (n.type === 'text') ops.push({ op: 'text', x: n.x, y: n.y, s: n.text, c: to565(n.color) });
+    if (n.type === 'rect') ops.push({ op: 'fillRect', x: n.x, y: n.y, w: n.w, h: n.h, c: to565(n.color) });
+    if (n.type === 'slider') {
+      const fw = Math.round(n.w * n.value);
+      ops.push({ op: 'fillRect', x: n.x, y: n.y, w: n.w, h: n.h, c: to565('#2b2b33') });
+      ops.push({ op: 'fillRect', x: n.x, y: n.y, w: fw, h: n.h, c: to565(n.color) });
+      if (i === selected) ops.push({ op: 'fillRect', x: n.x - 4, y: n.y + 2, w: 2, h: 4, c: to565('#ffffff') });
+    }
+  }
+  return ops;
+}
+function render() {
+  const cv = document.getElementById('oled'), g = cv.getContext('2d'), ops = drawList();
+  for (const o of ops) {
+    g.fillStyle = from565(o.c);
+    if (o.op === 'fillRect') g.fillRect(o.x, o.y, o.w, o.h);
+    if (o.op === 'text') { g.font = '8px monospace'; g.textBaseline = 'top'; g.fillText(o.s, o.x, o.y); }
+  }
+  cv.style.filter = inverse ? 'invert(1)' : '';
+  document.getElementById('ops').innerHTML = ops.map(o => `<span class="op">${o.op}(${o.op === 'text' ? `"${o.s}"` : `${o.x},${o.y},${o.w}×${o.h}`})</span>`).join('');
+  // Window bytes per fillRect = 7 command/param bytes + 2 B per pixel (model, see board registry).
+  const bytes = ops.reduce((s, o) => s + (o.op === 'fillRect' ? 7 + o.w * o.h * 2 : 0), 0);
+  document.getElementById('metrics').innerHTML =
+    `<span>ops: <b>${ops.length}</b></span><span>SPI bytes (full page): <b>${bytes}</b></span>` +
+    `<span>@2 MHz ≥ <b>${(bytes * 8 / 2e6 * 1e3).toFixed(1)} ms</b></span><span class="tag">Estimated</span>` +
+    `<span>MCU framebuffer: <b>none</b> (regions)</span>`;
+  const sel = scene[selected];
+  document.getElementById('tree').innerHTML = scene.map((n, i) => `<li tabindex="0" class="${i === selected ? 'sel' : ''}" data-i="${i}">${n.id} <small>${n.type}</small></li>`).join('');
+  document.getElementById('iname').value = sel.id;
+  document.getElementById('ixy').value = `${sel.x}, ${sel.y}`;
+  document.getElementById('iwh').value = sel.w ? `${sel.w}, ${sel.h}` : '—';
+  document.getElementById('icol').value = sel.color;
+  document.getElementById('i565').value = '0x' + to565(sel.color).toString(16).toUpperCase().padStart(4, '0');
+  document.getElementById('code').textContent =
+`/* GENERATED by EmbedLab — do not edit; regenerated on export */
+#include "el_gfx.h"
+#include "ui_generated.h"
+
+void ui_page_mixer_draw(void) {
+${ops.map(o => o.op === 'fillRect'
+  ? `    el_fill_rect(${o.x}, ${o.y}, ${o.w}, ${o.h}, 0x${o.c.toString(16).toUpperCase().padStart(4, '0')});`
+  : `    el_text(${o.x}, ${o.y}, "${o.s}", 0x${o.c.toString(16).toUpperCase().padStart(4, '0')});`).join('\n')}
+}`;
+}
+// #endregion
+
+// #region Board interaction (example binding: S1 selects slider, POT sets it, S2 inverts)
+const sliders = () => scene.map((n, i) => n.type === 'slider' ? i : -1).filter(i => i >= 0);
+document.getElementById('s1').onclick = () => { const s = sliders(); selected = s[(s.indexOf(selected) + 1) % s.length];
+  flash('led1'); render(); };
+document.getElementById('s2').onclick = () => { inverse = !inverse; flash('led2'); render(); };
+document.getElementById('pot').oninput = e => { document.getElementById('potv').textContent = e.target.value;
+  if (scene[selected].type === 'slider') scene[selected].value = e.target.value / 1023; render(); };
+document.getElementById('tree').onclick = e => { const li = e.target.closest('li'); if (li) { selected = +li.dataset.i; render(); } };
+function flash(id) { const l = document.getElementById(id); l.classList.add('on'); setTimeout(() => l.classList.remove('on'), 250); }
+render();
+// #endregion
+</script>
+</body>
+</html>

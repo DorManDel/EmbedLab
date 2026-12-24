@@ -1,0 +1,52 @@
+{
+  "$comment": "Example only (ADR-0011, Proposed). Sizes are Estimated until compiled with the target toolchain.",
+  "modules": [
+    {
+      "id": "core",
+      "version": "0.1.0",
+      "provides": ["types", "fixed.q16", "ring"],
+      "requires": [],
+      "needs": [],
+      "targets": ["*"],
+      "files": ["core/el_types.h", "core/el_fixed.h", "core/el_fixed.c", "core/el_ring.h", "core/el_ring.c"],
+      "ram_static_bytes": { "value": 0, "tier": "estimated" },
+      "flash_bytes": { "value": null, "tier": "estimated" },
+      "licence": "MIT (proposed, pending owner decision)",
+      "origin": "original"
+    },
+    {
+      "id": "display.ssd1351",
+      "version": "0.1.0",
+      "provides": ["display.window", "display.stream565", "display.inverse"],
+      "requires": ["core", "hal.spi", "hal.gpio", "hal.time"],
+      "needs": ["spi.master", "gpio.out:4"],
+      "targets": ["*"],
+      "params": { "width": 96, "height": 96, "offset_x": 16 },
+      "ram_static_bytes": { "value": 4, "tier": "estimated" },
+      "licence": "MIT (proposed)",
+      "origin": "clean-room from the SSD1351 datasheet"
+    },
+    {
+      "id": "gfx.font5x8",
+      "version": "0.1.0",
+      "provides": ["text"],
+      "requires": ["gfx"],
+      "needs": [],
+      "targets": ["*"],
+      "ram_static_bytes": { "value": 0, "tier": "estimated" },
+      "flash_bytes": { "value": 480, "tier": "estimated", "basis": "96 glyphs x 5 bytes" },
+      "licence": "MIT (proposed)",
+      "origin": "original glyph data"
+    },
+    {
+      "id": "gfx.backend.lvgl",
+      "version": "0.0.0",
+      "provides": ["gfx.backend"],
+      "requires": ["core"],
+      "needs": ["ram>=65536"],
+      "targets": ["esp32-devkit-v1", "rpi-pico-rp2040"],
+      "external": { "name": "LVGL", "tag": "v9.6.1", "licence": "MIT" },
+      "origin": "reference (not vendored)"
+    }
+  ]
+}
