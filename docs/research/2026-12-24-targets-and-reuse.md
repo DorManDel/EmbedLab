@@ -6,7 +6,7 @@ Date: 2026-12-24. Evidence tiers used here: **documented** (a primary or vendor 
 
 | Fact | Value | Tier | Source |
 |---|---|---|---|
-| MCU | PIC24FJ256GA705, 16-bit, up to 32 MHz / 16 MIPS | documented | PIC24FJ256GA705 family data sheet DS30010118 (front page) |
+| MCU | PIC24FJ256GA705, 16-bit, up to 32 MHz / 16 MIPS (device maximum; coursework runs FRC 8 MHz without PLL = 4 MIPS, see docs/hardware/board-registry.md) | documented | PIC24FJ256GA705 family data sheet DS30010118 (front page) |
 | SRAM | **16 KiB (16,384 bytes)** | documented | DS30010118 Table 1; Microchip parametrics |
 | Flash | 256 KiB ECC (88,064 instruction words of 24 bits) | documented | DS30010118 Table 1 |
 | ADC | 10/12-bit, 14 channels | documented | DS30010118 Table 1 |
