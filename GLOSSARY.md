@@ -25,6 +25,20 @@ _Avoid_: Board tab, canvas page
 **Asset**:
 Pixel art, fonts, animation frames or other data that the **Project Document** owns and the exporter encodes for the target.
 
+**Template**:
+A named, versioned, reusable building block with typed inputs and outputs (UI or function), such as a counter display or a debounced button. An instance of a Template is a **Component**.
+_Avoid_: snippet, macro, prefab (in docs)
+
+**Component**:
+One placed instance of a **Template** in a **Page/Scene** or in logic, with its own name and parameter values.
+
+**Page/Scene**:
+One screen state of a project, ordered like slides, holding Components and their bindings.
+_Avoid_: screen (in docs), slide
+
+**Binding**:
+A typed link that keeps a Component property equal to a value in the logic, such as a text showing the counter.
+
 ### Targets
 
 **Board Profile**:
@@ -77,6 +91,31 @@ Any part of imported C that the **Project Document** cannot represent. It is alw
 
 **Optimizer Pass**:
 An automatic, measurable transformation of exported output (for example digit-level redraw or run-length encoded **Assets**) that the user can inspect and turn off.
+
+**Experimental Draft**:
+A downloadable export that failed the **Export Gate**, shipped with its diagnostics and never marked valid.
+
+**Optimization Profile**:
+A selected priority (memory, speed, quality, readability or power) that chooses which **Optimizer Passes** and defaults apply.
+
+**Optimization Lab**:
+The view that compares equivalent implementations on reproducible fixtures, with graphs, before/after code and undo.
+
+**Fidelity Tier**:
+How closely the simulation models the target: **F0** behaviour, **F1** peripheral model, **F2** instruction simulation, **F3** hardware.
+
+### Studio views
+
+**Mechanics Library**:
+An interactive gallery of mechanisms that are actually implemented, each with its status and links to its ADR and tests. Illustrative data is marked as such.
+_Avoid_: Mechanics tab (as a product name)
+
+**Performance Inspector**:
+The live view of resource figures over time (RAM, Flash, stack, Draw Ops, SPI bytes, tick time, peripheral activity), each labelled with its **Evidence Tier**, kept apart from browser performance.
+_Avoid_: profiler
+
+**MCU Task Manager**:
+The summary panel of the **Performance Inspector**: current resource use per module and per task, like an operating-system task manager.
 
 ### Evidence
 

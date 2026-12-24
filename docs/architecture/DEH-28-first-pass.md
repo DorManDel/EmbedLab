@@ -1,8 +1,25 @@
 # DEH-28 first pass: baseline, target architecture, budgets and proposed tickets
 
-Date: 2026-12-24. Author: Claude, for review by Dor and ChatGPT. Status: **proposal; nothing here is approved or implemented.**
+Date: 2026-12-24. Author: Claude, for review by Dor and ChatGPT. Status: first pass 2026-12-24; **owner decisions recorded the same day** (see section 0). Sections 1–6 are the original analysis; section 7 now maps to real Jira IDs.
 Inputs: [handoff](../handoffs/DEH-28-architecture.md), [research note](../research/2026-12-24-targets-and-reuse.md), [glossary](../../GLOSSARY.md), [proposed ADRs](../adr/), PCM audit `9dfece4` (private).
 Workflow: Matt Pocock skills at `mattpocock/skills@688f28b` (MIT), followed manually without installation: `improve-codebase-architecture`, `grilling` + `domain-modeling` (as `grill-with-docs`), `research`, `to-spec`, `to-tickets`. Tickets target Jira DEH, not GitHub issues.
+
+## 0. Status after owner decisions (2026-12-24, second pass)
+
+Dor approved Q1–Q8 with refinements and the Q9–Q20 product directions ([decision record](../handoffs/DEH-28-owner-decisions-2026-12-24.md)). ADRs 0001–0007 are now Accepted with amendments, and ADRs 0008–0010 record templates/components with readable C, Optimization Lab safety, and fidelity tiers with staged user C. The glossary adds Template, Component, Page/Scene, Binding, Experimental Draft, Optimization Profile/Lab, Fidelity Tier, Mechanics Library, Performance Inspector and MCU Task Manager.
+
+| Done in this pass | Evidence | Jira |
+|---|---|---|
+| Baseline browser acceptance, 3 refs x 4 viewports | `docs/evidence/T1-baseline-2026-12-24/` | DEH-46 |
+| CI runs on PRs into `dev/**`, recursive test glob | draft PR #3 | DEH-47 |
+| Shared Asset Encoder, legacy-equivalent (13/13 tests) | draft PR #4 | DEH-50 |
+| Headless LabC4 tracer, C4-01..C4-11 (22/22 tests) | draft PR #5 | DEH-51 |
+| Workspace wireframes A/B/C + views; Mechanics/Performance spec | `docs/wireframes/`, `mechanics-performance-spec.md` | DEH-58 |
+| Research: safe C execution, fidelity tiers, MPLAB export, animation encoding, visual tools | `docs/research/2026-12-24-execution-fidelity-export.md` | DEH-59, DEH-54, DEH-60 |
+| WebForge referral (no WebForge change) | `docs/referrals/WEBFORGE-REFERRAL-2026-12-24.md` | none created |
+| Original mascot assets | separate draft PR (assets branch) | DEH-57 |
+
+Nothing has been compiled with XC16 or run on hardware; all target numbers are Computed or Estimated.
 
 ## 1. Headline findings
 
@@ -113,47 +130,39 @@ Acceptance fixtures (C4-xx, carried over from the 2026-12-11 planning round): re
 
 Second bullet after this one: RGB Editor (three PWM channels, preserved channel values, soft pickup, master intensity). Later examples (PSP clock, accelerometer hourglass, Clawdagotchi) wait until both bullets pass.
 
-## 7. Proposed Jira tickets (to-tickets, not yet created)
+## 7. Jira tickets (created 2026-12-24, all linked "relates to" DEH-28)
 
-Searched: only DEH-28 carries `proj-embedlab`. These are drafts for review; after approval each becomes a DEH ticket under DEH-28 with label `proj-embedlab` and native "is blocked by" links. DEH-28 stays the coordination anchor and is not closed by this work.
+DEH-28 remains the coordination anchor. Later features stay backlog in this document only, so the ticket count stays small: Blockly editor, C import, project save/restore, RGB Editor tracer, editable Nodes, Pages/Scenes, events/state machines, Optimization Lab UI, Mechanics Library UI.
 
-| # | Title | Blocked by | Delivers / acceptance |
-|---|---|---|---|
-| T1 | Baseline browser acceptance of v0.3, PR #1 and dev/v0.4 | none | Screenshots and console logs at 384x832, 832x384, 768x1024 and 1440x900; list of working and broken paths; no code change |
-| T2 | Obtain and pin LabC4 + MCC BSP facts (Dor) | none | Working `main.c`, `oledC_*` signatures, SPI clock, font metrics, OLED slot/PPS, XC16 + DFP versions recorded in PCM (not committed publicly) |
-| T3 | Decision gate: ADR 0001-0007 and grilling round 1 | none | Each ADR accepted, changed or rejected in Jira; glossary updated |
-| T4 | Tracer A: Project Document v1 + PIC24 Board Profile + LabC4 Behaviour Simulation (headless) | T3 | `node --test` passes the LabC4 Trace fixtures; Budget Estimator v0 reports Estimated RAM, Flash and bus bytes; CI also runs on PRs to `dev/**` |
-| T5 | Tracer B: Workspace in `studio.html` drives the same simulation | T4 | One runtime across views; Play/Pause/Step/Reset; touch, keyboard and pointer-cancel safe; Playwright at the four viewports; `index.html` untouched |
-| T6 | Tracer C: C Generator for LabC4 + host-C Trace parity | T4, T2 | Generated `main.c` uses the real Adapter signatures; gcc host build with a mock Adapter matches every fixture; loss report empty for the fixture |
-| T7 | Compiled tier: XC16 build, map-file parser, Export Gate | T6 | RAM/Flash/stack from the map shown in the Workspace with tier labels; over-budget export is blocked; flags and versions recorded |
-| T8 | Hardware verification of LabC4 (Dor) | T7 | Board smoke test for S1/S2/POT/LEDs/OLED; measured loop time and per-tick bus bytes |
-| T9 | Prefactor: Asset Encoder module shared by both studios | T1 | Both studios use it; C output byte-identical to before for recorded fixtures; tests added |
-| T10 | Blocks Editor (Blockly) projecting LabC4 threshold and counter | T5, decision Q4 | Changing `POT_THRESHOLD` 10 -> 20 in Blocks updates Trace, Workspace and generated C |
-| T11 | C import of the Supported C Subset with loss report | T6 | Valid edits round-trip; invalid or unsupported text keeps the draft and the last good document |
-| T12 | Project save/restore (file + local storage, versioned) | T4 | Save, reload and restore give an identical Project Document; corrupt input rejected |
-| T13 | Tracer 2: RGB Editor with PWM | T7 | RGB fixtures pass in simulation and host C; board check by Dor |
+| Jira | Was | Title | Blocked by | State |
+|---|---|---|---|---|
+| DEH-46 | T1 | Baseline browser acceptance | none | evidence ready, owner review |
+| DEH-47 | new | CI on PRs into `dev/**` | none | PR #3 |
+| DEH-48 | T2 | LabC4 + MCC BSP facts (Dor) | none | waiting for Dor |
+| DEH-49 | T3 | ADR amendments recorded | none | on PR #2, owner review |
+| DEH-50 | T9 | Shared Asset Encoder | DEH-46 | step 1 PR #4; step 2 needs the `file://` decision |
+| DEH-51 | T4 | Headless LabC4 tracer | none (refine after DEH-48) | PR #5 |
+| DEH-52 | T5 | `studio.html` Workspace shell | DEH-51, DEH-58 | not started |
+| DEH-53 | T6 | C generator + host-C parity | DEH-51, DEH-48 | not started |
+| DEH-54 | new | Spike: MPLAB X project export | DEH-48 | research note done |
+| DEH-55 | T7 | Compiled tier + Export Gate | DEH-53, DEH-54 | not started |
+| DEH-56 | T8 | Hardware verification (Dor) | DEH-55 | not started |
+| DEH-57 | new | Replace restricted assets | none | draft PR |
+| DEH-58 | new | Wireframes + Mechanics/Performance spec | none | owner choice needed |
+| DEH-59 | new | Spike: safe staged user C | none | research note done |
+| DEH-60 | new | Optimised GIF/animation encoding fixtures | DEH-50 | not started |
 
-Frontier now: T1, T2, T3. T9 can run in parallel with T4 once T1 exists.
+Frontier for the next session: DEH-48 inputs from Dor, the DEH-58 layout choice, then DEH-52 and DEH-53.
 
-## 8. Grilling round 1: decisions for Dor (and ChatGPT)
+## 8. Decisions
 
-Each answer "yes" accepts the recommendation.
+Q1–Q8 are approved; see section 0 and the ADR amendments. Remaining decisions are only those raised by this pass:
 
-**Q1. Region rendering on PIC24.** Accept ADR 0002: no MCU framebuffer on this profile, Display Regions straight to SSD1351 GDDRAM, optional block buffer within budget? -> **Yes.** Alternative: a 4-bit palette framebuffer (4,608 B, 28% of SRAM) if full-screen effects matter more than RAM.
-
-**Q2. Integration path.** Build the studio as `studio.html` plus shared modules and leave `index.html` working (option A)? -> **Yes.**
-
-**Q3. Adapter contract.** Make the MCC `oledC_*` driver from the lab project the Adapter for exported C, and retire the v0.3 generic `EL_*` functions for this profile? -> **Yes**, once T2 provides the signatures.
-
-**Q4. Editor order.** Ship Blocks (Blockly) first, and the node graph first as a read-only dataflow view of the same document, editable later? This narrows "Node Graph + Blocks" in v1 without dropping it. -> **Yes.** Alternative: build both editable in v1 (roughly doubles editor work before the first hardware evidence).
-
-**Q5. Export Gate strictness.** Estimated metrics only warn; only Compiled metrics and Supported-C-Subset violations block export (ADR 0006)? -> **Yes.**
-
-**Q6. Numeric policy.** Generated code uses integers and fixed point by default; `float` only when the user opts in and its cost is shown? -> **Yes.**
-
-**Q7. Budgets.** Adopt the section 5 budget as the starting Target Budget, to be replaced by Compiled numbers after T7? -> **Yes.**
-
-**Q8. PR #1.** Leave PR #1 open as historical review of the v0.3.1 change, since `dev/v0.4` already contains it, and do not merge it to `main` before T1? -> **Yes.**
+1. **Layout:** A, B, C or a named mix for T5 (recommended: A, with C's timeline lanes later). See `docs/wireframes/README.md`.
+2. **`file://` support for the legacy page:** adopting shared ES modules in `index.html` breaks opening the file directly from disk. Options: drop `file://` support (Pages and a local server still work); keep inline copies produced by a build-free copy script; or adopt only in `studio.html` (recommended for now).
+3. **Procedural "New Clawd" character:** besides the three embedded images, both studios draw an existing mascot character in code. Replace it with the original mascot too? (Recommended: yes, in DEH-57.)
+4. **Sim Designer:** which exact product was meant?
+5. **WebForge:** whether to open the suggested independent WebForge task after reviewing PCM PR #45.
 
 ## 9. Blockers
 
