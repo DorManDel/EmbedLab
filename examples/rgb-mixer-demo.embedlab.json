@@ -1,0 +1,387 @@
+{
+  "assets": {},
+  "bindings": [
+    {
+      "id": "bind-21",
+      "input": "S1",
+      "kind": "cycleFocus",
+      "targets": [
+        "slider-4",
+        "slider-5",
+        "slider-6"
+      ]
+    },
+    {
+      "focusOf": "bind-21",
+      "id": "bind-22",
+      "input": "POT",
+      "kind": "setValue",
+      "prop": "value"
+    },
+    {
+      "id": "bind-23",
+      "input": "S2",
+      "kind": "toggleInverse"
+    },
+    {
+      "id": "bind-24",
+      "input": "S1",
+      "kind": "ledFollows",
+      "led": "LED1"
+    },
+    {
+      "id": "bind-25",
+      "input": "S2",
+      "kind": "ledFollows",
+      "led": "LED2"
+    },
+    {
+      "id": "bind-26",
+      "input": "S1",
+      "kind": "buttonFollows",
+      "target": "button-11"
+    },
+    {
+      "id": "bind-27",
+      "input": "S2",
+      "kind": "buttonFollows",
+      "target": "button-12"
+    },
+    {
+      "b": "slider-6",
+      "g": "slider-5",
+      "id": "bind-28",
+      "kind": "rgbLed",
+      "r": "slider-4",
+      "swatch": "rect-10"
+    }
+  ],
+  "board": {
+    "display": {
+      "height": 96,
+      "pixelFormat": "RGB565",
+      "width": 96
+    },
+    "profile": "pic24fj256ga705-curiosity-oledc"
+  },
+  "format": "embedlab-project",
+  "meta": {
+    "name": "RGB mixer demo",
+    "nextId": 29
+  },
+  "pages": [
+    {
+      "background": "#000000",
+      "components": [
+        {
+          "h": 7,
+          "id": "text-2",
+          "name": "title",
+          "props": {
+            "background": null,
+            "color": "#ffffff",
+            "scale": 1,
+            "text": "RGB MIXER"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 53,
+          "x": 6,
+          "y": 4
+        },
+        {
+          "h": 1,
+          "id": "line-3",
+          "name": "rule",
+          "props": {
+            "color": "#7c6cf0",
+            "x2": 89,
+            "y2": 13
+          },
+          "type": "line",
+          "visible": true,
+          "w": 84,
+          "x": 6,
+          "y": 13
+        },
+        {
+          "h": 8,
+          "id": "slider-4",
+          "name": "red",
+          "props": {
+            "fill": "#ff3b30",
+            "focusColor": "#ffffff",
+            "max": 1023,
+            "min": 0,
+            "orientation": "horizontal",
+            "track": "#2b2b33",
+            "value": 614
+          },
+          "type": "slider",
+          "visible": true,
+          "w": 70,
+          "x": 18,
+          "y": 20
+        },
+        {
+          "h": 8,
+          "id": "slider-5",
+          "name": "green",
+          "props": {
+            "fill": "#34c759",
+            "focusColor": "#ffffff",
+            "max": 1023,
+            "min": 0,
+            "orientation": "horizontal",
+            "track": "#2b2b33",
+            "value": 358
+          },
+          "type": "slider",
+          "visible": true,
+          "w": 70,
+          "x": 18,
+          "y": 34
+        },
+        {
+          "h": 8,
+          "id": "slider-6",
+          "name": "blue",
+          "props": {
+            "fill": "#0a84ff",
+            "focusColor": "#ffffff",
+            "max": 1023,
+            "min": 0,
+            "orientation": "horizontal",
+            "track": "#2b2b33",
+            "value": 818
+          },
+          "type": "slider",
+          "visible": true,
+          "w": 70,
+          "x": 18,
+          "y": 48
+        },
+        {
+          "h": 7,
+          "id": "text-7",
+          "name": "labelR",
+          "props": {
+            "background": null,
+            "color": "#ff8a80",
+            "scale": 1,
+            "text": "R"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 5,
+          "x": 6,
+          "y": 21
+        },
+        {
+          "h": 7,
+          "id": "text-8",
+          "name": "labelG",
+          "props": {
+            "background": null,
+            "color": "#9be7a8",
+            "scale": 1,
+            "text": "G"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 5,
+          "x": 6,
+          "y": 35
+        },
+        {
+          "h": 7,
+          "id": "text-9",
+          "name": "labelB",
+          "props": {
+            "background": null,
+            "color": "#8ab8ff",
+            "scale": 1,
+            "text": "B"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 5,
+          "x": 6,
+          "y": 49
+        },
+        {
+          "h": 12,
+          "id": "rect-10",
+          "name": "swatch",
+          "props": {
+            "fill": "#9a59cc",
+            "stroke": "#ffffff",
+            "strokeWidth": 1
+          },
+          "type": "rect",
+          "visible": true,
+          "w": 28,
+          "x": 34,
+          "y": 62
+        },
+        {
+          "h": 13,
+          "id": "button-11",
+          "name": "btnS1",
+          "props": {
+            "fill": "#3b3f52",
+            "label": "S1 NXT",
+            "pressed": false,
+            "pressedFill": "#7c6cf0",
+            "stroke": "#9a9cb0",
+            "textColor": "#ffffff"
+          },
+          "type": "button",
+          "visible": true,
+          "w": 42,
+          "x": 4,
+          "y": 80
+        },
+        {
+          "h": 13,
+          "id": "button-12",
+          "name": "btnS2",
+          "props": {
+            "fill": "#3b3f52",
+            "label": "S2 INV",
+            "pressed": false,
+            "pressedFill": "#7c6cf0",
+            "stroke": "#9a9cb0",
+            "textColor": "#ffffff"
+          },
+          "type": "button",
+          "visible": true,
+          "w": 42,
+          "x": 50,
+          "y": 80
+        }
+      ],
+      "id": "page-1",
+      "name": "Mixer"
+    },
+    {
+      "background": "#101018",
+      "components": [
+        {
+          "h": 92,
+          "id": "rect-14",
+          "name": "frame",
+          "props": {
+            "fill": "#101018",
+            "stroke": "#7c6cf0",
+            "strokeWidth": 1
+          },
+          "type": "rect",
+          "visible": true,
+          "w": 92,
+          "x": 2,
+          "y": 2
+        },
+        {
+          "h": 14,
+          "id": "text-15",
+          "name": "heading",
+          "props": {
+            "background": null,
+            "color": "#b5a1ff",
+            "scale": 2,
+            "text": "EMBED"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 58,
+          "x": 19,
+          "y": 8
+        },
+        {
+          "h": 7,
+          "id": "text-16",
+          "name": "heading2",
+          "props": {
+            "background": null,
+            "color": "#7c6cf0",
+            "scale": 1,
+            "text": "LAB"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 17,
+          "x": 39,
+          "y": 25
+        },
+        {
+          "h": 7,
+          "id": "text-17",
+          "name": "help1",
+          "props": {
+            "background": null,
+            "color": "#ffffff",
+            "scale": 1,
+            "text": "S1  select"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 59,
+          "x": 8,
+          "y": 38
+        },
+        {
+          "h": 7,
+          "id": "text-18",
+          "name": "help2",
+          "props": {
+            "background": null,
+            "color": "#ffffff",
+            "scale": 1,
+            "text": "POT value"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 53,
+          "x": 8,
+          "y": 50
+        },
+        {
+          "h": 7,
+          "id": "text-19",
+          "name": "help3",
+          "props": {
+            "background": null,
+            "color": "#ffffff",
+            "scale": 1,
+            "text": "S2  invert"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 59,
+          "x": 8,
+          "y": 62
+        },
+        {
+          "h": 7,
+          "id": "text-20",
+          "name": "note",
+          "props": {
+            "background": null,
+            "color": "#9a9cb0",
+            "scale": 1,
+            "text": "simulated"
+          },
+          "type": "text",
+          "visible": true,
+          "w": 53,
+          "x": 8,
+          "y": 78
+        }
+      ],
+      "id": "page-13",
+      "name": "About"
+    }
+  ],
+  "schemaVersion": 1
+}
