@@ -1,7 +1,8 @@
 // Board Profile: PIC24FJ256GA7 Curiosity (DM240016) + MikroE OLED C click (DEH-28 / T4).
 // Data only. Each fact carries an evidence label:
-//   documented = vendor data sheet / product page; reported = owner spec, not yet
-//   checked against the lab source (T2); unknown = must be supplied.
+//   documented = vendor data sheet / schematic (DS50002589A rev 1.0);
+//   source = read from the course MPLAB projects (Stage 1, PR #7);
+//   reported = owner spec, not yet checked; unknown = must be supplied.
 
 export const PIC24_CURIOSITY_OLEDC = Object.freeze({
   id: 'pic24fj256ga705-curiosity-oledc',
@@ -16,14 +17,14 @@ export const PIC24_CURIOSITY_OLEDC = Object.freeze({
   },
   // #endregion
 
-  // #region Inputs and outputs (reported until T2 verifies pin mapping)
+  // #region Inputs and outputs (schematic: S1/S2 10k pull-up to 3V3, switch to GND; LEDs via 820R to GND)
   pins: {
-    S1: { pin: 'RA11', dir: 'in', activeLow: true, evidence: 'reported' },
-    S2: { pin: 'RA12', dir: 'in', activeLow: true, evidence: 'reported' },
-    LED1: { pin: 'RA8', dir: 'out', activeHigh: true, evidence: 'reported' },
-    LED2: { pin: 'RA9', dir: 'out', activeHigh: true, evidence: 'reported' },
+    S1: { pin: 'RA11', dir: 'in', activeLow: true, evidence: 'documented+source' },
+    S2: { pin: 'RA12', dir: 'in', activeLow: true, evidence: 'documented+source' },
+    LED1: { pin: 'RA8', dir: 'out', activeHigh: true, evidence: 'documented+source' },
+    LED2: { pin: 'RA9', dir: 'out', activeHigh: true, evidence: 'documented+source' },
   },
-  adc: { POT: { channel: 'AN8', bits: 10, max: 1023, evidence: 'reported' } },
+  adc: { POT: { channel: 'AN8', pin: 'RB12', bits: 10, max: 1023, evidence: 'documented+source' } },
   // #endregion
 
   // #region Display (documented controller; geometry of glyphs unknown)

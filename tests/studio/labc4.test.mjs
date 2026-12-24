@@ -142,3 +142,16 @@ test('invalid documents are rejected with reasons', () => {
 });
 
 // #endregion
+
+// #region Stage 1 evidence (PR #7): font metrics and pin polarity
+test('C4-12 glyph is 5x8 (course font) and buttons are active-low, LEDs active-high', () => {
+  const digits = LABC4.nodes.filter(n => n.module === 'display.digits@1');
+  assert.ok(digits.length >= 2);
+  for (const n of digits) assert.deepEqual({ w: n.params.glyph.w, h: n.params.glyph.h }, { w: 5, h: 8 });
+  assert.equal(BOARD.pins.S1.activeLow, true);
+  assert.equal(BOARD.pins.S2.activeLow, true);
+  assert.equal(BOARD.pins.LED1.activeHigh, true);
+  assert.equal(BOARD.pins.LED2.activeHigh, true);
+  for (const k of ['S1', 'S2', 'LED1', 'LED2']) assert.match(BOARD.pins[k].evidence, /documented/);
+});
+// #endregion

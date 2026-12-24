@@ -29,9 +29,12 @@ export const LABC4 = Object.freeze({
     { id: 'pot', module: 'io.adcSamples@1', params: { channel: 'POT' } },
     { id: 'potMean', module: 'signal.mean@1', inputs: { samples: 'node:pot.samples' } },
     { id: 'potShown', module: 'signal.deadband@1', params: { threshold: 'param:POT_THRESHOLD', min: 0, max: 1023 }, inputs: { value: 'node:potMean.value' } },
-    // Glyph 5x7 + 1 gap at scale 2 is a placeholder (font metrics unknown until T2).
-    { id: 'countText', module: 'display.digits@1', params: { count: 5, x: 18, y: 20, scale: 2, glyph: { w: 5, h: 7, gap: 1 } }, inputs: { value: 'node:count.value' } },
-    { id: 'potText', module: 'display.digits@1', params: { count: 4, x: 24, y: 60, scale: 2, glyph: { w: 5, h: 7, gap: 1 } }, inputs: { value: 'node:potShown.shown' } },
+    // Glyph 5x8 + 1 gap (pitch 5*sx+1 at scale 1): source-verified from the course
+    // OLED shapes driver font (OLED_FONT_WIDTH 5 / HEIGHT 8), Stage 1 PR #7.
+    // Note: scale multiplies the gap here (pitch (5+1)*2); the driver's pitch is
+    // 5*sx+1. Kept as an assumption until the counter source is supplied (Q-S1).
+    { id: 'countText', module: 'display.digits@1', params: { count: 5, x: 18, y: 20, scale: 2, glyph: { w: 5, h: 8, gap: 1 } }, inputs: { value: 'node:count.value' } },
+    { id: 'potText', module: 'display.digits@1', params: { count: 4, x: 24, y: 60, scale: 2, glyph: { w: 5, h: 8, gap: 1 } }, inputs: { value: 'node:potShown.shown' } },
     { id: 'mode', module: 'display.mode@1', inputs: { inverse: 'node:inverse.on' } },
   ],
   // #endregion
