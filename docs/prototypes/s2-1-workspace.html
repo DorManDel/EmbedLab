@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmbedLab Studio S-2.1: workspace design prototype</title>
+<link rel="icon" href="data:,">
+<!--
+  DESIGN PROTOTYPE ONLY (S-2.1 review gate, 2026-12-25). Not production code.
+  Working here: workspace tabs, Canvas/Board/Split views, resizable + collapsible panels,
+  Full vs Dirty toggle, mobile tab bar. Everything else is a static illustration.
+  Pixel content is hand-drawn on a 96x96 canvas for illustration, not the Studio raster.
+-->
+<style>
+/* #region Tokens */
+:root{--bg:#14151c;--panel:#1b1d27;--panel2:#242736;--line:#323546;--text:#e8e8ee;--muted:#9a9cb0;--accent:#7c6cf0;--accent2:#b5a1ff;
+--guide:#ff4fd8;--ok:#4ade80;--warn:#fbbf24;--est:#60a5fa;--board:#8b263c;--leftW:250px;--rightW:330px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:4px 9px;min-height:30px;cursor:pointer}
+button.on,[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.4}
+.tag{font-size:10px;padding:1px 6px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ph{border-color:var(--warn);color:var(--warn)}.tag.est{border-color:var(--est);color:#93c5fd}.tag.real{border-color:var(--ok);color:var(--ok)}
+.muted{color:var(--muted)}
+/* #endregion */
+
+/* #region Shell */
+.app{display:grid;height:100dvh;grid-template-columns:var(--leftW) 6px minmax(0,1fr) 6px var(--rightW);grid-template-rows:auto auto minmax(0,1fr) auto;
+grid-template-areas:"top top top top top" "ctx ctx ctx ctx ctx" "left s1 main s2 right" "foot foot foot foot foot"}
+header{grid-area:top;display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:650}
+.ws{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:2px}
+.ws button{border:0;background:none;min-height:28px}
+.ws button.on{background:var(--panel2);box-shadow:inset 0 -2px var(--accent2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0}
+.sp{flex:1}
+.ctx{grid-area:ctx;display:flex;gap:6px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--line);background:#171923;flex-wrap:wrap}
+.ctx .grp{display:flex;gap:3px;padding-right:8px;border-right:1px solid var(--line)}
+.ctx button{min-width:32px;padding:3px 7px}
+.splitter{background:transparent;cursor:col-resize;touch-action:none}.splitter:hover,.splitter.drag{background:var(--accent)}
+#s1{grid-area:s1}#s2{grid-area:s2}
+aside{overflow:auto;padding:8px;min-height:0}
+aside.left{grid-area:left;border-right:1px solid var(--line)}aside.right{grid-area:right;border-left:1px solid var(--line)}
+main{grid-area:main;display:flex;gap:14px;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;min-width:0}
+footer{grid-area:foot;font-size:12px;color:var(--muted);padding:4px 10px;border-top:1px solid var(--line);display:flex;gap:14px}
+/* #endregion */
+
+/* #region Panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.panel h2{display:flex;align-items:center;gap:6px;margin:0;padding:7px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);cursor:pointer;user-select:none}
+.panel h2::after{content:'▾';margin-left:auto}.panel.collapsed h2::after{content:'▸'}
+.panel .body{padding:0 9px 9px}.panel.collapsed .body{display:none}
+.lib h3{font-size:11px;color:var(--muted);margin:8px 0 5px;font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px;text-align:center;font-size:11px;cursor:grab}
+.card canvas{width:48px;height:48px;image-rendering:pixelated;display:block;margin:0 auto 3px;background:#000;border-radius:3px}
+.card.planned{opacity:.45;cursor:not-allowed}
+.tree{list-style:none;margin:0;padding:0}.tree li{padding:4px 6px;border-radius:6px;display:flex;gap:6px;align-items:center}
+.tree li.sel{background:var(--panel2);outline:1px solid var(--accent)}.tree li.grp{font-weight:600}.tree li.child{padding-left:22px}
+.tree small{margin-left:auto;color:var(--muted)}
+.field{display:grid;grid-template-columns:86px 1fr;gap:6px;align-items:center;margin:5px 0}
+.field input{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 6px;color:inherit;width:100%}
+/* #endregion */
+
+/* #region Canvas view */
+.view{display:flex;flex-direction:column;gap:6px;align-items:center}
+.view .title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.canvasWrap{position:relative;padding:18px 0 0 18px;background:#0e0f14;border:1px solid var(--line);border-radius:8px}
+.ruler{position:absolute;color:#6b6f86;font:9px ui-monospace,monospace}
+.ruler.top{left:18px;top:2px;right:0;height:14px;display:flex;justify-content:space-between}
+.ruler.left{top:18px;left:2px;bottom:0;width:14px;display:flex;flex-direction:column;justify-content:space-between}
+canvas#big{display:block;image-rendering:pixelated}
+.overlay{position:absolute;left:18px;top:18px;pointer-events:none}
+/* #endregion */
+
+/* #region Board view */
+.board{background:var(--board);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.board canvas{image-rendering:pixelated;background:#000;border:2px solid #444;border-radius:4px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;color:#f3d6dc;font-size:11px}
+.hw{width:42px;height:42px;border-radius:50%;background:#2a2a2a;border:3px solid #b77943;color:#fff;font-weight:600}
+.led{width:12px;height:12px;border-radius:3px;background:#ef4444;box-shadow:0 0 8px #ef4444;display:inline-block}
+.rgb{width:20px;height:20px;border-radius:50%;background:#9a59cc;display:inline-block;border:2px solid #fff6}
+/* #endregion */
+
+/* #region Performance visuals */
+.bar{height:16px;border-radius:5px;background:#2a2d3c;display:flex;overflow:hidden;margin:3px 0}
+.bar span{display:block;height:100%}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12px}.kv b{text-align:right;font-variant-numeric:tabular-nums}
+.hatch{background:repeating-linear-gradient(45deg,#3a3d4f 0 4px,#2a2d3c 4px 8px)}
+.tracks{display:grid;grid-template-columns:70px 1fr;gap:4px 8px;font-size:11px;margin-top:6px}
+.track{height:14px;background:#22253a;border-radius:3px;position:relative}
+.slice{position:absolute;top:2px;height:10px;border-radius:2px}
+.wsPane{display:none;max-width:780px}
+body[data-ws=logic] .wsPane.logic,body[data-ws=debug] .wsPane.debug,body[data-ws=learn] .wsPane.learn{display:block}
+body:not([data-ws=design]) .designOnly{display:none!important}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:5px;text-align:left}
+/* #endregion */
+
+/* #region Views and responsive */
+body[data-view=canvas] .boardView{display:none}body[data-view=board] .canvasView{display:none}
+nav.tabbar{display:none}
+@media (max-width:1100px){.app{grid-template-columns:var(--leftW) 6px minmax(0,1fr) 0 0}aside.right{display:none}#s2{display:none}}
+@media (max-width:700px){
+  .app{grid-template-columns:1fr;grid-template-areas:"top" "ctx" "main" "foot";padding-bottom:56px}
+  aside.left,#s1{display:none} header .hide-sm{display:none} .ctx{overflow-x:auto;flex-wrap:nowrap}
+  main{padding:6px} .ctx{white-space:nowrap;padding:4px 8px} .ctx .hint{display:none} canvas#big{width:288px!important;height:288px!important} .overlay{width:288px!important;height:288px!important}
+  nav.tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--panel);border-top:1px solid var(--line)}
+  nav.tabbar button{flex:1;border:0;border-radius:0;background:none;font-size:11px}
+  footer{display:none}
+}
+/* #endregion */
+</style>
+</head>
+<body data-ws="design" data-view="split">
+<div class="app">
+  <!-- #region Header: workspaces, views -->
+  <header>
+    <span class="brand">◈ EmbedLab Studio</span>
+    <div class="ws" role="tablist" aria-label="Workspaces">
+      <button class="on" data-ws-btn="design">Design</button>
+      <button data-ws-btn="logic">Logic <span class="tag ph">partial</span></button>
+      <button data-ws-btn="debug">Debug <span class="tag ph">partial</span></button>
+      <button data-ws-btn="learn">Learn <span class="tag ph">partial</span></button>
+    </div>
+    <div class="seg designOnly" aria-label="View">
+      <button data-view-btn="canvas">Canvas</button><button data-view-btn="board">Board</button><button data-view-btn="split" class="on">Split</button>
+    </div>
+    <div class="seg"><button aria-pressed="true">Design</button><button>Run</button></div>
+    <span class="sp"></span>
+    <span class="hide-sm"><button>↶</button> <button>↷</button> <button>Save</button></span>
+  </header>
+  <!-- #endregion -->
+
+  <!-- #region Contextual selection toolbar (3 items selected in this mock) -->
+  <div class="ctx designOnly" aria-label="Selection tools">
+    <span class="muted">3 selected</span>
+    <div class="grp" title="Align"><button title="Align left">⫷</button><button title="Align centres H">⫶</button><button title="Align right">⫸</button><button title="Align top">⊤</button><button title="Align middle">⊝</button><button title="Align bottom">⊥</button></div>
+    <div class="grp" title="Distribute"><button title="Distribute horizontally">⇹</button><button title="Distribute vertically">⇳</button></div>
+    <div class="grp"><button title="Group (Ctrl+G)">Group</button><button title="Ungroup (Ctrl+Shift+G)" disabled>Ungroup</button></div>
+    <div class="grp"><label class="muted">Snap</label><button aria-pressed="true">Guides</button><button>Grid</button><button>1px</button></div>
+    <span class="muted hint">Marquee: drag on empty canvas · Shift adds · Alt duplicates</span>
+  </div>
+  <!-- #endregion -->
+
+  <!-- #region Left: library + layers -->
+  <aside class="left designOnly">
+    <section class="panel lib"><h2>Library</h2><div class="body">
+      <h3>Primitives</h3><div class="cards" id="prims"></div>
+      <h3>Widgets</h3><div class="cards" id="widgets"></div>
+      <h3>Modules <span class="tag ph">placeholder</span></h3>
+      <p class="muted" style="font-size:11px;margin:0">Reusable components + state + rules you create (ADR-0012). Not implemented.</p>
+    </div></section>
+    <section class="panel"><h2>Layers</h2><div class="body"><ul class="tree">
+      <li>▭ swatch <small>rect</small></li>
+      <li class="grp sel">▸ Sliders <small>group · 3</small></li>
+      <li class="child sel">═ red <small>slider</small></li><li class="child sel">═ green <small>slider</small></li><li class="child sel">═ blue <small>slider</small></li>
+      <li>T title <small>text</small></li>
+    </ul></div></section>
+  </aside>
+  <div class="splitter designOnly" id="s1" title="Drag to resize"></div>
+  <!-- #endregion -->
+
+  <!-- #region Main: Canvas view + Board view, or other workspaces -->
+  <main>
+    <div class="view canvasView designOnly"><span class="title">Canvas · 4× · editing overlays (never exported)</span>
+      <div class="canvasWrap">
+        <div class="ruler top"><span>0</span><span>24</span><span>48</span><span>72</span><span>95</span></div>
+        <div class="ruler left"><span>0</span><span>24</span><span>48</span><span>72</span><span>95</span></div>
+        <canvas id="big" width="96" height="96" style="width:384px;height:384px"></canvas>
+        <svg class="overlay" id="ov" width="384" height="384" viewBox="0 0 96 96"></svg>
+      </div>
+    </div>
+    <div class="view boardView designOnly"><span class="title">Board · DM240016 + OLED C (mikroBUS A)</span>
+      <div class="board"><canvas id="small" width="96" height="96" style="width:192px;height:192px"></canvas>
+        <div class="ctrls"><button class="hw">S1</button><span class="led"></span>LED1<button class="hw">S2</button>LED2
+          <label>POT <input type="range" value="600" max="1023" style="width:90px"></label><span class="rgb"></span>RGB</div>
+        <span class="tag ph" style="color:#ffd27a;border-color:#ffd27a">SIMULATED · not hardware-verified</span></div>
+    </div>
+    <div class="wsPane logic"><h2>Logic <span class="tag real">real: read-only bindings</span> <span class="tag ph">rule editor: placeholder</span></h2>
+      <table><tr><th>Binding</th><th>Trigger</th><th>Effect</th><th>Targets</th></tr>
+        <tr><td>cycleFocus</td><td>S1 press</td><td>focus → next</td><td>red, green, blue</td></tr>
+        <tr><td>setValue</td><td>POT change</td><td>focused.value = map(POT)</td><td>focus of cycleFocus</td></tr>
+        <tr><td>toggleInverse</td><td>S2 press</td><td>display inverse</td><td>display</td></tr>
+        <tr><td>rgbLed</td><td>value change</td><td>RGB LED + swatch colour</td><td>red, green, blue, swatch</td></tr></table>
+      <p class="muted">Deleting a bound component shows: "2 bindings removed with ‘red’ · Undo". Future: rules = trigger → conditions → actions (ADR-0012).</p></div>
+    <div class="wsPane debug"><h2>Debug <span class="tag real">real: simulation event log</span> <span class="tag ph">synchronised tracks: placeholder</span></h2>
+      <div class="tracks" id="tracks"></div><p class="muted">Track model follows Perfetto: tracks, slices, counters. Times here are illustrative.</p></div>
+    <div class="wsPane learn"><h2>Learn <span class="tag real">real: explains current metrics</span> <span class="tag ph">lessons: placeholder</span></h2>
+      <p><b>Pixel payload</b> is the colour data (2 bytes per pixel). <b>Protocol overhead</b> is the 7 command bytes that open every SSD1351 window. Many small windows mean overhead dominates; one big window means payload dominates.</p>
+      <p class="muted">Links: Mechanics Library → Optimization Lab (planned, DEH-58).</p></div>
+  </main>
+  <!-- #endregion -->
+
+  <!-- #region Right: inspector + performance -->
+  <div class="splitter designOnly" id="s2" title="Drag to resize"></div>
+  <aside class="right designOnly">
+    <section class="panel"><h2>Inspector · 3 objects</h2><div class="body">
+      <div class="field"><span class="muted">Group</span><input value="Sliders"></div>
+      <div class="field"><span class="muted">Bounds</span><input value="18, 20 · 70 × 36" disabled></div>
+      <div class="field"><span class="muted">Fill</span><input value="mixed"></div>
+      <div class="field"><span class="muted">Track</span><input value="#2b2b33  0x2946"></div>
+    </div></section>
+    <section class="panel"><h2>Performance <span class="tag est">estimated</span></h2><div class="body" id="perf"></div></section>
+  </aside>
+  <!-- #endregion -->
+
+  <footer><span>Design prototype · Canvas edits shown are static</span><span>cursor 42, 31</span></footer>
+</div>
+<nav class="tabbar"><button>＋ Library</button><button>≡ Layers</button><button>✎ Inspect</button><button>⏱ Perf</button><button data-view-btn="board">▣ Board</button></nav>
+
+<script>
+// #region Illustrative 96x96 scene (hand-drawn, not the Studio raster)
+const scene = ctx => {
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 96, 96);
+  ctx.fillStyle = '#fff'; ctx.font = '8px monospace'; ctx.textBaseline = 'top'; ctx.fillText('RGB MIXER', 6, 3);
+  ctx.fillStyle = '#7c6cf0'; ctx.fillRect(6, 13, 84, 1);
+  [['#ff3b30', 20, .6], ['#34c759', 34, .35], ['#0a84ff', 48, .8]].forEach(([c, y, v]) => { ctx.fillStyle = '#2b2b33'; ctx.fillRect(18, y, 70, 8); ctx.fillStyle = c; ctx.fillRect(18, y, Math.round(70 * v), 8); });
+  ctx.fillStyle = '#fff'; ctx.fillRect(34, 62, 28, 12); ctx.fillStyle = '#9a59cc'; ctx.fillRect(35, 63, 26, 10);
+  ctx.fillStyle = '#3b3f52'; ctx.beginPath(); ctx.arc(14, 84, 7, 0, 7); ctx.fill();             // circle primitive
+  ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.moveTo(76, 78); ctx.lineTo(88, 92); ctx.lineTo(64, 92); ctx.fill(); // triangle
+};
+for (const id of ['big', 'small']) scene(document.getElementById(id).getContext('2d'));
+// #endregion
+
+// #region Overlays: selection box, guides, dirty rects (UI state only)
+let dirty = false;
+function overlays() {
+  const ov = document.getElementById('ov');
+  ov.innerHTML = `
+   <rect x="17.5" y="19.5" width="71" height="37" fill="none" stroke="#b5a1ff" stroke-width=".35"/>
+   ${[[17.5, 19.5], [88.5, 19.5], [17.5, 56.5], [88.5, 56.5], [53, 19.5], [53, 56.5], [17.5, 38], [88.5, 38]].map(([x, y]) => `<rect x="${x - 1}" y="${y - 1}" width="2" height="2" fill="#fff" stroke="#7c6cf0" stroke-width=".25"/>`).join('')}
+   <line x1="48" y1="0" x2="48" y2="96" stroke="#ff4fd8" stroke-width=".3" stroke-dasharray="1 1"/>
+   <line x1="0" y1="62" x2="96" y2="62" stroke="#ff4fd8" stroke-width=".3" stroke-dasharray="1 1"/>
+   <text x="49" y="95" font-size="3" fill="#ff4fd8">centre guide</text>
+   ${dirty ? '<rect x="18" y="34" width="70" height="8" fill="#fbbf2455" stroke="#fbbf24" stroke-width=".4"/><rect x="34" y="62" width="28" height="12" fill="#fbbf2455" stroke="#fbbf24" stroke-width=".4"/>' : ''}`;
+}
+overlays();
+// #endregion
+
+// #region Library previews (illustrative thumbnails)
+const lib = { prims: [['Rectangle', c => { c.fillStyle = '#3a7bd5'; c.fillRect(3, 5, 10, 6); }], ['Circle', c => { c.fillStyle = '#4ade80'; c.beginPath(); c.arc(8, 8, 5, 0, 7); c.fill(); }],
+  ['Triangle', c => { c.fillStyle = '#fbbf24'; c.beginPath(); c.moveTo(8, 3); c.lineTo(13, 13); c.lineTo(3, 13); c.fill(); }], ['Line', c => { c.fillStyle = '#fff'; for (let i = 0; i < 10; i++) c.fillRect(3 + i, 12 - i, 1, 1); }],
+  ['Text', c => { c.fillStyle = '#fff'; c.font = '7px monospace'; c.fillText('Ab', 2, 11); }], ['Image', c => { c.fillStyle = '#20c0ff'; c.fillRect(4, 4, 8, 8); c.fillStyle = '#fff'; c.fillRect(6, 6, 2, 2); }]],
+  widgets: [['Button', c => { c.fillStyle = '#3b3f52'; c.fillRect(2, 5, 12, 6); c.fillStyle = '#9a9cb0'; c.strokeStyle = '#9a9cb0'; c.strokeRect(2.5, 5.5, 11, 5); }], ['Slider', c => { c.fillStyle = '#2b2b33'; c.fillRect(2, 7, 12, 3); c.fillStyle = '#4ade80'; c.fillRect(2, 7, 7, 3); }],
+  ['Progress', null], ['Toggle', null], ['Counter', null], ['Gauge', null], ['Graph', null]] };
+for (const [where, items] of Object.entries(lib)) {
+  const root = document.getElementById(where);
+  for (const [name, draw] of items) {
+    const card = document.createElement('div'); card.className = 'card' + (draw ? '' : ' planned'); card.title = draw ? `Add ${name}` : `${name}: planned`;
+    const cv = document.createElement('canvas'); cv.width = 16; cv.height = 16; const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, 16, 16);
+    if (draw) draw(c); else { c.fillStyle = '#333'; c.fillRect(3, 6, 10, 4); }
+    card.append(cv, name + (draw ? '' : ' ·planned')); root.append(card);
+  }
+}
+// #endregion
+
+// #region Performance panel (numbers illustrate the formulas; Full vs Dirty toggle)
+function perf() {
+  const full = { payload: 28026, overhead: 1750 }, dz = { payload: 1792 + 672, overhead: 14 * 7 };
+  const m = dirty ? dz : full, total = m.payload + m.overhead, ms = total * 8 / 2e6 * 1000;
+  document.getElementById('perf').innerHTML = `
+   <div class="seg" style="margin-bottom:6px"><button id="bFull" ${!dirty ? 'class="on"' : ''}>Full redraw</button><button id="bDirty" ${dirty ? 'class="on"' : ''}>Dirty regions</button></div>
+   <div class="muted" style="font-size:11px">SPI bytes per frame</div>
+   <div class="bar"><span style="width:${100 * m.payload / 30000}%;background:#7c6cf0"></span><span style="width:${100 * m.overhead / 30000}%;background:#f472b6"></span></div>
+   <div class="legend"><span><i class="sw" style="background:#7c6cf0"></i>pixel payload ${m.payload.toLocaleString()} B</span><span><i class="sw" style="background:#f472b6"></i>protocol overhead ${m.overhead.toLocaleString()} B</span></div>
+   <div class="muted" style="font-size:11px;margin-top:8px">SPI time vs 33 ms frame budget (30 fps) · 2 MHz <b>inferred</b></div>
+   <div class="bar"><span style="width:${Math.min(100, 100 * ms / 33.3)}%;background:${ms > 33.3 ? '#f87171' : '#4ade80'}"></span></div>
+   <div class="kv"><span>estimated SPI time</span><b>≥ ${ms.toFixed(1)} ms</b></div>
+   <div class="muted" style="font-size:11px;margin-top:8px">SRAM 16 384 B</div>
+   <div class="bar"><span style="width:1%;background:#4ade80"></span><span class="hatch" style="width:20%"></span></div>
+   <div class="legend"><span><i class="sw" style="background:#4ade80"></i>pixel storage 0 B (direct drawing)</span><span><i class="sw hatch"></i>other runtime: unknown until compiled</span></div>
+   <div class="muted" style="font-size:11px;margin-top:8px">Flash 256 KiB</div>
+   <div class="bar"><span style="width:.3%;background:#60a5fa"></span><span class="hatch" style="width:8%"></span></div>
+   <div class="legend"><span><i class="sw" style="background:#60a5fa"></i>font 665 B + assets</span><span><i class="sw hatch"></i>code: unknown until XC16</span></div>
+   <p class="muted" style="font-size:11px">${dirty ? 'Dirty regions highlighted on the canvas. Equivalence is claimed only for cases covered by the pixel test.' : 'Every value is an estimate from the draw list; nothing is measured.'}</p>
+   <div class="legend"><span class="tag est">estimated</span><span class="tag">inferred</span><span class="tag" style="opacity:.5">measured: none</span></div>`;
+  document.getElementById('bFull').onclick = () => { dirty = false; perf(); overlays(); };
+  document.getElementById('bDirty').onclick = () => { dirty = true; perf(); overlays(); };
+}
+perf();
+// #endregion
+
+// #region Debug tracks (illustrative)
+const tracks = { input: [[5, 3, '#fbbf24']], debounce: [[8, 10, '#f59e0b']], logic: [[19, 4, '#a78bfa']], draw: [[24, 6, '#7c6cf0']], spi: [[30, 40, '#f472b6']], anim: [] };
+document.getElementById('tracks').innerHTML = Object.entries(tracks).map(([k, s]) => `<span class="muted">${k}</span><div class="track">${s.map(([l, w, c]) => `<span class="slice" style="left:${l}%;width:${w}%;background:${c}"></span>`).join('')}</div>`).join('');
+// #endregion
+
+// #region Workspaces, views, splitters, collapse
+for (const b of document.querySelectorAll('[data-ws-btn]')) b.onclick = () => {
+  document.body.dataset.ws = b.dataset.wsBtn; document.querySelectorAll('[data-ws-btn]').forEach(x => x.classList.toggle('on', x === b)); };
+for (const b of document.querySelectorAll('[data-view-btn]')) b.onclick = () => {
+  const v = document.body.dataset.view === b.dataset.viewBtn && b.closest('.tabbar') ? 'canvas' : b.dataset.viewBtn;
+  document.body.dataset.view = v; document.querySelectorAll('header [data-view-btn]').forEach(x => x.classList.toggle('on', x.dataset.viewBtn === v)); };
+for (const h of document.querySelectorAll('.panel h2')) h.onclick = () => h.parentElement.classList.toggle('collapsed');
+for (const [id, varName, dir] of [['s1', '--leftW', 1], ['s2', '--rightW', -1]]) {
+  const el = document.getElementById(id);
+  el.onpointerdown = e => {
+    el.setPointerCapture(e.pointerId); el.classList.add('drag');
+    const start = e.clientX, w0 = parseInt(getComputedStyle(document.documentElement).getPropertyValue(varName));
+    el.onpointermove = ev => document.documentElement.style.setProperty(varName, Math.max(180, Math.min(480, w0 + dir * (ev.clientX - start))) + 'px');
+    el.onpointerup = () => { el.onpointermove = null; el.classList.remove('drag'); };
+  };
+}
+if (innerWidth < 700) { document.body.dataset.view = 'canvas'; document.querySelectorAll('header [data-view-btn]').forEach(x => x.classList.toggle('on', x.dataset.viewBtn === 'canvas')); }
+// #endregion
+</script>
+</body>
+</html>

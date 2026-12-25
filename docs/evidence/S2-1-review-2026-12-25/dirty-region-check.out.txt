@@ -1,0 +1,10 @@
+EQUAL  bottom rect recoloured (under overlap): diffPixels=0 changed=rect-2 dirty=1 bytes 2721/22165
+EQUAL  top rect moved: diffPixels=0 changed=rect-3 dirty=1 bytes 3521/22165
+EQUAL  rect hidden (visible=false): diffPixels=0 changed=rect-3 dirty=1 bytes 1514/20958
+EQUAL  rect resized smaller: diffPixels=0 changed=rect-2 dirty=1 bytes 1571/21015
+EQUAL  rect deleted: diffPixels=0 changed=rect-3 dirty=1 bytes 1514/20958
+EQUAL  text changed: diffPixels=0 changed=text-4 dirty=1 bytes 881/22437
+EQUAL  diagonal line moved: diffPixels=0 changed=line-5 dirty=1 bytes 5479/22165
+EQUAL  image moved under text: diffPixels=0 changed=image-6 dirty=1 bytes 417/22165
+DIFFER layer order swapped: diffPixels=150 changed= dirty=0 bytes 0/22165
+EQUAL  moved off-screen: diffPixels=0 changed=rect-3 dirty=1 bytes 1514/20958
